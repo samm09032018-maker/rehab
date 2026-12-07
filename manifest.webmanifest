@@ -1,0 +1,17 @@
+{
+  "name": "Дорога обратно на поле",
+  "short_name": "Реабилитация",
+  "description": "Программа реабилитации после ревизии ПКС: задачи дня, этапы, дневник, тесты.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06100b",
+  "theme_color": "#06100b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
