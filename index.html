@@ -11,7 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Реабилитация Артема Сысоева</title>
+<title>Дорога обратно на поле</title>
+<meta name="claude:search" content="Приложение с программой реабилитации по неделям после операции на колене: упражнения, этапы, критерии перехода и дневник самочувствия. Открывается как мобильное приложение. Другие названия: план восстановления, трекер реабилитации.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
@@ -208,9 +209,45 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
   .step h2{font-size:1.6rem}
   .phone-screen .opt{display:none}
 }
+#view{scroll-margin-top:76px;overflow-wrap:anywhere}
+@media(max-width:820px){
+ nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ nav.tabs button{font-size:.875rem;line-height:1.2;white-space:normal;padding:7px 3px;min-height:44px}
+ nav.tabs button[aria-selected="true"]{background:var(--accent-soft);border-radius:8px 8px 0 0}
+ #view{scroll-margin-top:114px}
+}
+#plan .rx-group{margin:8px 0 0;color:var(--accent)}
+#view .rx-item fieldset[hidden]{display:none}
+#view .rx-item fieldset:not([hidden]){display:grid;gap:6px}
+#view .rx-item fieldset .row{gap:6px 12px}
+#view label.inline:has(input:checked){font-weight:600}
+#view .alert{white-space:normal}
+#view dialog::backdrop{background:#061e19aa}
+#view summary{cursor:pointer}
+#view details.card[open]>summary{margin-bottom:14px}
+#view .inline{flex-direction:row;align-items:center;font-size:1rem;color:var(--ink);gap:10px;cursor:pointer}
+#view .inline input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
+#view .rx-item{padding:10px 0;border-bottom:1px solid var(--line)}
+#view fieldset{margin:8px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;min-width:0}
+#view fieldset label{margin:5px 0}
+#view .rx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#view .f input,#view .f label,#view .f select,#view .card{min-width:0;max-width:100%}
+#view .f input,#view .f select{font-size:16px}
+#view .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+#view .btn:disabled{opacity:.55;cursor:not-allowed}
+#view a.btn{display:inline-block;text-decoration:none}
+#view a:not(.btn){color:var(--accent);text-underline-offset:3px}
+#workout-clock{font:600 2rem var(--font-display);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
+<dialog id="first-date" class="card" style="width:min(92vw,440px);margin:auto;color:var(--ink);border-radius:16px">
+<h2>Дорога обратно на поле</h2>
+<p>Укажите плановую или фактическую дату операции. По ней приложение рассчитает сроки этапов. Дату можно изменить в разделе «Об операции».</p>
+<form class="f" id="start-date"><label class="wide">Дата операции<input style="font-size:16px;min-width:0" type="date" id="first-day" required></label>
+<button class="btn wide" type="submit">Открыть программу</button></form>
+<p class="muted" style="margin-top:12px">На iPhone сначала добавьте сайт на экран «Домой», затем откройте его по значку и введите дату. В Safari данные хранятся на устройстве.</p>
+<p role="alert" id="date-error"></p></dialog>
 <div class="cine">
   <header class="hero" id="hero">
     <div class="hero-pitch" aria-hidden="true">
@@ -232,9 +269,9 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
     </div>
     <div class="hero-fade" aria-hidden="true"></div>
     <div class="hero-in">
-      <p class="eyebrow">Ревизия ПКС · правое колено · защитник ФК «Лиски»</p>
+      <p class="eyebrow">Ревизия ПКС · защитник</p>
       <h1 class="hero-title">Дорога<br>обратно <span>на поле</span></h1>
-      <p class="hero-lead">Программа реабилитации Артема Сысоева: от операции до первого матча. Мяч на поле показывает, где он сейчас: путь идет от своих ворот к чужим, этап за этапом.</p>
+      <p class="hero-lead">Программа реабилитации футболиста: от операции до первого матча. Мяч на поле показывает, где он сейчас: путь идет от своих ворот к чужим, этап за этапом.</p>
       <div class="hero-stats" id="heroStats"></div>
       <div class="row">
         <button class="hero-cta" type="button" id="toProgram">Открыть программу</button>
@@ -251,10 +288,10 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
         <div class="phone-dots" id="phoneDots" aria-label="Экраны"></div>
       </div>
       <ol class="steps" id="steps">
-        <li class="step on" data-screen="0"><span class="step-n">01 · Сегодня</span><h2>Каждый день — короткий список</h2><p>Открыл телефон: видно, какой день после операции, какой этап и 5–7 задач на сегодня. Сделал — поставил галочку.</p></li>
+        <li class="step on" data-screen="0"><span class="step-n">01 · Сегодня</span><h2>Каждый день — короткий список</h2><p>Утром отметьте состояние колена. В дни занятий появятся согласованные упражнения, счётчик подходов и таймер отдыха.</p></li>
         <li class="step" data-screen="1"><span class="step-n">02 · Путь</span><h2>Девять этапов от операции до матча</h2><p>Мяч продвигается к чужим воротам только тогда, когда выполнены критерии этапа. Календарь — ориентир, решает колено и хирург.</p></li>
         <li class="step" data-screen="2"><span class="step-n">03 · Дневник</span><h2>Боль, отек и градусы</h2><p>Пара минут в день. График сгибания сразу показывает, растёт объем движений или колено просит паузы.</p></li>
-        <li class="step" data-screen="3"><span class="step-n">04 · Тесты</span><h2>Сравнение со здоровой ногой</h2><p>Сила и прыжки считаются в процентах от левой ноги. К игре — когда всё на 90% и выше.</p></li>
+        <li class="step" data-screen="3"><span class="step-n">04 · Тесты</span><h2>Сравнение со здоровой ногой</h2><p>Сила и прыжки считаются в процентах от здоровой ноги. Результаты оценивает специалист вместе с другими критериями допуска.</p></li>
         <li class="step" data-screen="4"><span class="step-n">05 · Хирург</span><h2>Каждое решение — с датой</h2><p>Допуск к нагрузке, бегу, контакту записывается сразу. Если протокол хирурга отличается от этого плана, верим хирургу.</p></li>
       </ol>
     </div>
@@ -265,7 +302,7 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
 <div class="wrap">
   <header class="top">
     <h2 style="font-size:1.9rem;margin:0">Программа на каждый день</h2>
-    <div class="sub">Ревизия ПКС, правое колено · защитник, ФК «Лиски»</div>
+    <div class="sub">Ревизия ПКС · защитник</div>
   </header>
   <div class="notice"><b>Важно.</b> Это рабочий план, а не назначение врача. Сроки ориентировочные: после ревизии переход на следующий этап зависит от критериев, а не от даты. Нагрузку, брейс и ограничения по сгибанию определяет хирург и реабилитолог клуба.</div>
 
@@ -281,7 +318,7 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
   </nav>
 
   <main id="view"></main>
-  <footer>Данные дневника и отметки хранятся только в этом браузере. Перед каждым этапом сверяйтесь с хирургом.</footer>
+  <footer>В Telegram дневник, тесты и данные об операции могут синхронизироваться с облаком Telegram. Новые планы, допуски и календарь сохраняются локально.</footer>
 </div>
 </div>
 
@@ -289,12 +326,24 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
 /* ---------- хранилище ---------- */
 const store={
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}cloudPut(k,v)}
+  set(k,v){
+    try{localStorage.setItem(k,JSON.stringify(v))}
+    catch(e){
+      if(!document.getElementById("save-error")){
+        const alert=document.createElement("div");
+        alert.id="save-error";alert.className="alert crit";alert.role="alert";
+        alert.textContent="Не удалось сохранить данные на устройстве. Проверьте доступ к хранилищу и свободное место перед продолжением.";
+        document.getElementById("view").before(alert);
+      }
+      throw e;
+    }
+    cloudPut(k,v);
+  }
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- данные об операции ---------- */
-const DEFAULT_INFO={date:"2026-12-15",surgeon:"",graft:"unknown",meniscus:"unknown",weight:"",brace:"",comorb:"",smoke:"unknown",intraop:"",activity:"",protocol:""};
+const DEFAULT_INFO={date:isoOf(today0()),surgeon:"",graft:"unknown",meniscus:"unknown",weight:"",brace:"",comorb:"",smoke:"unknown",intraop:"",activity:"",protocol:""};
 let info=Object.assign({},DEFAULT_INFO,store.get("rehab.info",{}));
 
 function parseDate(iso){const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d)}
@@ -312,70 +361,128 @@ const PHASES=[
  doit:["Велотренажер 20 минут в легком темпе, 4–5 раз в неделю","Приседания с собственным весом до комфортной глубины, 3×10","Ягодичный мостик на двух ногах, 3×12","Подъемы на носки, 3×15","Подъем прямой ноги лежа, 3×12","Планка и боковая планка, 3×30 секунд","Тренировка на костылях: ровный пол, лестница, ванная, садиться и вставать","Бассейн: кроль или ходьба в воде"],
  avoid:["Рывки, смену направления, прыжки и приземления на одну ногу","Игры и единоборства: риск нового подворачивания до операции","Работу до отказа и тяжелые веса","Новые препараты и добавки без врача"],
  criteria:["Колено без отека, разгибание 0°, сгибание полное","Исходные замеры записаны в разделе «Тесты и допуск»","Костыли освоены, лестница пройдена","Вопросы хирургу заданы, ответы внесены во вкладку «Об операции»"],
- daily:["Велотренажер или бассейн","Силовой блок: приседания, мостик, носки","Корпус и баланс на двух ногах","Тренировка на костылях 10 минут","Запись самочувствия в дневнике"],
- week:["Вело 20 мин и сила","Бассейн и корпус","Отдых, растяжка","Сила и костыли","Вело и баланс","Бассейн","Отдых"]},
+ week:["Вело и сила","Бассейн и корпус","Отдых","Сила","Вело и баланс","Бассейн","Отдых"]},
 {id:"p1",name:"Этап 1. Защита и отек",short:"0–2 нед.",from:0,to:14,
  goals:["Контроль боли и отека","Пассивное разгибание 0°, сгибание до 90° (если хирург не ограничил)","Подъем прямой ноги без отставания в колене","Безопасная ходьба на костылях в режиме нагрузки, назначенном хирургом"],
  doit:["Холод 15–20 минут, 4–6 раз в день, нога выше уровня сердца","Сжатие квадрицепса с валиком под коленом: 10 раз по 10 секунд, несколько раз в день","Подъем прямой ноги, когда колено остается прямым без отставания","Скольжение пятки по кровати для сгибания","Мягкая мобилизация надколенника по инструкции реабилитолога","Пассивное разгибание: пятка на валике, 5–10 минут","Движения стопой каждый час против тромбоза","Упражнения для рук, корпуса и здоровой ноги"],
  avoid:["Нагрузку на ногу сверх разрешенной хирургом","Подушку под коленом в положении сидя или лежа: колено теряет разгибание","Горячие ванны, сауну, массаж голени","Разгибание голени с весом сидя"],
  criteria:["Рана сухая, швы снимают по графику врача","Боль в покое не выше 4 из 10","Пассивное разгибание 0°","Сгибание не менее 90°","Подъем прямой ноги без отставания","Отек уменьшается, нет жара, покраснения и роста боли"],
- daily:["Холод 4–6 раз","Сжатие квадрицепса: 5 подходов","Подъем прямой ноги 3×10","Скольжение пятки 3×10","Пассивное разгибание 10 минут","Движения стопой каждый час","Запись в дневнике: боль, отек, градусы"],
- week:["ЛФК 2–3 раза в день по 15–20 минут","То же","То же","Прием реабилитолога","То же","То же","То же, больше отдыха"]},
+ week:Array(7).fill("ЛФК по назначению")},
 {id:"p2",name:"Этап 2. Ходьба и подвижность",short:"2–6 нед.",from:14,to:42,
  goals:["Ходьба без хромоты и костылей, когда разрешит врач","Сгибание 120–130°, разгибание полное","Отек минимален или отсутствует","Контроль квадрицепса под нагрузкой"],
  doit:["Велотренажер без сопротивления, 10–20 минут — только с разрешения хирурга (обычно с 6 недели)","Мини-приседания 0–45° на двух ногах","Жим ногами 0–60° с легким весом","Подъем на низкую ступеньку (step-up)","Ягодичный мостик, боковая ходьба с лентой","Ходьба в бассейне после заживления раны","Баланс на двух ногах на мягкой поверхности","Массаж и мобилизация рубца, когда рана закрыта и швы сняты (по разрешению хирурга)","Растяжка икр и задней поверхности бедра","Электростимуляция квадрицепса, если назначена"],
  avoid:["Бег и прыжки","Разгибание голени с весом сидя","Скручивание колена под нагрузкой","Брасс: движение ногами «лягушкой»"],
  criteria:["Нет выпота после нагрузки","Разгибание 0°, сгибание не менее 120°","Подъем прямой ноги без отставания 10 раз подряд","Ходьба без хромоты"],
- daily:["Вело 15 минут, если разрешил хирург","Приседания 3×12","Жим ногами 3×12","Мостик 3×15","Баланс 3×30 секунд","Холод после занятия","Запись в дневнике"],
  week:["Сила и ЛФК","Бассейн","ЛФК, растяжка","Сила","Баланс","Бассейн","Отдых"]},
 {id:"p3",name:"Этап 3. Силовая база",short:"6–12 нед.",from:42,to:84,
  goals:["Нарастить силу ног и корпуса","Нормальная походка при быстрой ходьбе и на лестнице","Стоять на одной ноге 30 секунд","Сохранять отсутствие выпота после нагрузок"],
  doit:["Приседания с весом, жим ногами 0–90°","Выпады назад, румынская тяга","Step-up и step-down на средней ступеньке","Подъемы на носки на одной ноге","Баланс на одной ноге с мячом","Велосипед с сопротивлением 20–30 минут","Плавание кролем с поплавком между ног","Корпус и ягодичные 3 раза в неделю"],
  avoid:["Бег и прыжки","Разгибание голени с весом: объем зависит от вида трансплантата","Футбол, даже «просто потренироваться»"],
  criteria:["Сила квадрицепса 60–70% и больше от здоровой ноги (динамометр)","Присед на одной ноге до 60°: 10 раз, колено не уходит внутрь","Нет выпота и боли после занятий","Спуск по лестнице без боли"],
- daily:["Силовая тренировка ног (по плану дня)","Корпус и ягодичные","Баланс на одной ноге","Вело или плавание","Холод при необходимости","Запись в дневнике"],
  week:["Сила ног","Плавание, корпус","ЛФК, растяжка","Сила ног","Вело, баланс","Плавание","Отдых"]},
 {id:"p4",name:"Этап 4. Тяжелая сила и контроль",short:"3–5 мес.",from:84,to:150,
  goals:["Тяжелая сила на обе ноги","Динамический контроль колена","Подготовка к бегу"],
  doit:["Приседания, жим, румынская тяга с прогрессией веса","Болгарские сплит-приседания, боковые выпады","Нордик для задней поверхности бедра, если это разрешено при вашем трансплантате","Ходьба в горку, эллипс, быстрая ходьба","Баланс на нестабильной опоре","Корпус и ягодичные","Аэробная работа: вело, гребля, плавание"],
  avoid:["Бег до допуска хирурга","Прыжки","Резкие остановки и повороты"],
  criteria:["Сила квадрицепса 80% и больше","Сила задней поверхности бедра 80% и больше","Присед на одной ноге: 20 раз до 60° с контролем колена","Нет выпота и боли","Допуск хирурга на начало бега"],
- daily:["Тяжелая силовая тренировка","Баланс и контроль колена","Аэробная работа 20–30 минут","Корпус","Запись в дневнике"],
  week:["Сила ног","Аэробика","Корпус, растяжка","Сила ног","Баланс, вело","Бассейн","Отдых"]},
 {id:"p5",name:"Этап 5. Возвращение к бегу",short:"5–7 мес.",from:150,to:210,
  goals:["Вернуться к бегу без реакции колена","Контролируемое приземление и торможение"],
- doit:["Схема ходьба/бег: 1 минута бега, 2 минуты ходьбы, 8 повторов; прибавлять через 2–3 тренировки","Бег по прямой на дорожке, затем на траве","Ускорения до 70–80% скорости","В конце этапа: прыжки на месте на двух ногах","Силовые 2 раза в неделю продолжать"],
+ doit:["Интервалы ходьбы и бега по назначению после допуска к бегу","Бег по прямой на дорожке, затем на траве","Ускорения до 70–80% скорости","В конце этапа: прыжки на месте на двух ногах","Силовые 2 раза в неделю продолжать"],
  avoid:["Бег в день, когда колено отекло или болит","Смену направления","Прыжки на одной ноге","Бег по неровному полю"],
  criteria:["Бег 30 минут без боли и без отека на следующий день","Сила 85–90% от здоровой ноги","Нет хромоты","Прыжки на двух ногах без заваливания колена внутрь"],
- daily:["Бег по схеме этапа","Силовая работа 2 раза в неделю","Корпус и баланс","Холод, если колено отреагировало","Запись в дневнике"],
- week:["Бег","Сила ног","Бассейн или вело","Бег","Сила ног","Отдых или легкий бег","Отдых"]},
+ week:["Бег","Сила ног","Бассейн или вело","Бег","Сила ног","Отдых","Отдых"]},
 {id:"p6",name:"Этап 6. Прыжки и смена направления",short:"7–9 мес.",from:210,to:270,
  goals:["Плиометрика и безопасное приземление","Смена направления с нарастающей скоростью","Первые упражнения с мячом"],
  doit:["Прыжки на двух ногах, затем на одной: вперед, в стороны","Лестница координации","Челночный бег с нарастанием скорости и торможениями","Зигзаги и конусы с 50 до 100% скорости","Спринт по прямой","Тяжелые силовые продолжать","Передачи, ведение и удары по мячу без соперника"],
  avoid:["Единоборства и игру с соперником","Резкие повороты на полной скорости без подготовки"],
  criteria:["Прыжковые тесты на 90% и больше от здоровой ноги","Сила квадрицепса и задней поверхности бедра 90% и больше","Нет выпота после тренировок","Хирург разрешает следующий этап"],
- daily:["Прыжковый блок по плану","Смена направления","Силовые (2 раза в неделю)","Работа с мячом без соперника","Запись в дневнике"],
  week:["Прыжки и ловкость","Сила ног","Бег, мяч","Прыжки и ловкость","Сила ног","Мяч, легко","Отдых"]},
 {id:"p7",name:"Этап 7. Командные тренировки",short:"9–12 мес.",from:270,to:365,
- goals:["Вернуться к тренировкам с командой","Постепенно ввести контакт и игровые ситуации","Психологическая готовность к игре"],
- doit:["Тренировки с командой без контакта, затем с ограниченным контактом","Игровые упражнения 5×5, 7×7","Единоборства по нарастанию: плечо, борьба за мяч","Задачи защитника: отбор, прыжок за мячом, развороты, ускорение назад","Нагрузка растет на 10–20% в неделю","Опросник ACL-RSI и контрольные тесты"],
+ goals:["Вернуться к тренировкам с командой","Постепенно ввести контакт и игровые ситуации"],
+ doit:["Тренировки с командой без контакта, затем с ограниченным контактом","Игровые упражнения 5×5, 7×7","Единоборства по нарастанию: плечо, борьба за мяч","Задачи защитника: отбор, прыжок за мячом, развороты, ускорение назад","Нагрузку пересматривает специалист по реакции колена","Контрольные тесты"],
  avoid:["Полный матчевый минутаж","Игру через боль или отек","Пропуск силовых тренировок"],
- criteria:["3–4 недели тренировок с командой без реакции колена","ACL-RSI не ниже 65 баллов","Все тесты на 90% и больше","Допуск хирурга и врача клуба"],
- daily:["Командная тренировка по плану","Силовая (2 раза в неделю)","Профилактическая разминка колена","Сон не меньше 8 часов","Запись в дневнике"],
+ criteria:["3–4 недели тренировок с командой без реакции колена","Сила и прыжковые тесты от 90% здоровой ноги","Допуск хирурга и врача клуба"],
  week:["Тренировка с командой","Сила ног","Тренировка с командой","Легкая, мяч","Тренировка с командой","Отдых","Отдых"]},
 {id:"p8",name:"Этап 8. Возвращение к играм",short:"12+ мес.",from:365,to:99999,
  goals:["Постепенный минутаж в играх","Профилактика новой травмы"],
  doit:["Игры по 15, 30, 45, 60 минут с паузой между","Силовые 2 раза в неделю постоянно","Разминка для профилактики травм колена перед каждой тренировкой","Контроль нагрузки и сна","Контрольные тесты на 12, 18 и 24 месяцах"],
  avoid:["Резкий рост нагрузки","Пропуск разминки","Игру при боли"],
  criteria:["Полный матч без реакции колена","Симметрия силы сохраняется","Тесты в норме на 12, 18 и 24 месяцах"],
- daily:["Разминка колена","Тренировка или игра по плану","Силовая (2 раза в неделю)","Запись в дневнике"],
  week:["Тренировка","Сила ног","Тренировка","Легко","Тренировка","Игра","Отдых"]}
 ];
 
+function clinicalKey(){
+ return JSON.stringify([info.date,info.graft,info.meniscus,info.weight,info.brace,info.protocol,info.intraop,info.comorb,info.smoke]);
+}
 function phaseFor(day){
   if(day<0) return PHASES[0];
-  return PHASES.find(p=>p.id!=="p0"&&day>=p.from&&day<p.to)||PHASES[PHASES.length-1];
+  const active=store.get("rehab.active",null);
+  if(!active||active.info!==clinicalKey()) return PHASES[1];
+  let i=PHASES.findIndex(p=>p.id===active.id);
+  while(i>1&&!(day>=PHASES[i].from)) i--;
+  return PHASES[Math.max(1,i)];
 }
+function gateKey(p){return "rehab.crit2."+p.id}
+function gateReasons(p,next,approved){
+  const reasons=[],marks=store.get(gateKey(p),{})||{};
+  if(!(dayIndex()>=next.from)) reasons.push("Самая ранняя дата перехода — "+fmt(addDays(parseDate(info.date),next.from))+".");
+  const missing=[["protocol","протокол"],["graft","трансплантат"],["meniscus","состояние мениска"],["weight","нагрузка на ногу"],["brace","режим ношения ортеза"]]
+    .filter(([k])=>!String(info[k]||"").trim()||info[k]==="unknown").map(([,label])=>label);
+  if(missing.length) reasons.push("В разделе «Об операции» нужны "+missing.join(", ")+".");
+  const pause=pauseReason()||reviewReason(p);
+  if(pause) reasons.push(pause);
+  if(!p.criteria.every((_,i)=>marks[i]===true)) reasons.push("Отмечены не все критерии текущего этапа.");
+  const results=readiness(p);
+  if(!results.length||results.some(r=>r.st!=="ok")) reasons.push("В разделе готовности есть невыполненные пункты или не хватает данных.");
+  if(p.id==="p7"&&!RTS.every((_,j)=>store.get("rehab.rts2",{})[j]===true))reasons.push("Заполните все пункты допуска к играм в разделе «Тесты и допуск».");
+  if(p.id==="p1"&&store.get("rehab.morning",{})[isoOf(today0())]?.pain>4)reasons.push("Утренняя боль выше порога текущего этапа.");
+  if(!approved) reasons.push("Нужен допуск специалиста к следующему этапу.");
+  return reasons;
+}
+function gateNotice(reasons){
+  return reasons.length?'<div class="alert"><b>Что мешает переходу</b>'+list(reasons)+'</div>':'<div class="alert ok">Переход доступен.</div>';
+}
+function renderGate(p){
+  if(p.id==="p0") return "";
+  const i=PHASES.indexOf(p),next=PHASES[i+1];
+  let html='<div class="card" data-gate="'+p.id+'"><h2>'+(next?"Переход на следующий этап":"Последний этап")+'</h2>';
+  if(next){
+    html+='<h3>Критерии текущего этапа</h3>'+checks(gateKey(p),p.criteria)+
+      '<ul class="checks"><li><label><input type="checkbox" autocomplete="off" data-gate-approved><span>Специалист разрешил перейти на следующий этап — '+esc(next.name)+'</span></label></li></ul>'+
+      '<div data-gate-notice aria-live="polite">'+gateNotice(gateReasons(p,next,false))+'</div>';
+  }
+  html+='<p class="muted">При смене этапа нужно заново выбрать разрешённые упражнения.</p><div class="row">';
+  if(next) html+='<button type="button" class="btn" data-gate-step="1" disabled>Перейти на этап '+(i+1)+'</button>';
+  if(i>1) html+='<button type="button" class="btn ghost" data-gate-step="-1">Вернуться на этап '+(i-1)+'</button>';
+  return html+'</div></div>';
+}
+function refreshGate(box,p){
+  const next=PHASES[PHASES.indexOf(p)+1];
+  if(!next||box.dataset.gate!==p.id) return false;
+  const reasons=gateReasons(p,next,box.querySelector("[data-gate-approved]").checked);
+  box.querySelector("[data-gate-notice]").innerHTML=gateNotice(reasons);
+  box.querySelector('[data-gate-step="1"]').disabled=!!reasons.length;
+  return !reasons.length;
+}
+document.addEventListener("change",e=>{
+  const box=e.target.closest("[data-gate]");
+  if(box) refreshGate(box,phaseFor(dayIndex()));
+});
+document.addEventListener("click",e=>{
+  const button=e.target.closest("[data-gate-step]");
+  if(!button) return;
+  const box=button.closest("[data-gate]"),p=phaseFor(dayIndex()),i=PHASES.indexOf(p);
+  if(!box||box.dataset.gate!==p.id||i<1) return;
+  const step=Number(button.dataset.gateStep);
+  if(step===1){if(!refreshGate(box,p)) return}
+  else if(step!==-1||i<=1) return;
+  resetSessionPlan();
+  store.set(gateKey(PHASES[i+step]),{});
+  if(step<0)store.set("rehab.rts2",{});
+  store.set("rehab.active",{id:PHASES[i+step].id,info:clinicalKey()});
+  render();
+});
 function phaseDates(p){
   const s=parseDate(info.date);
   if(p.id==="p0") return "до "+fmt(s);
@@ -395,12 +502,10 @@ const TESTS=[
  {n:"Тройной прыжок на дальность",w:"С 7 месяцев, только по допуску",t:"90% и больше от здоровой ноги"},
  {n:"Прыжок с перекрестом на дальность",w:"С 7 месяцев, только по допуску",t:"90% и больше от здоровой ноги"},
  {n:"Прыжки на время на 6 метров",w:"С 7 месяцев, только по допуску",t:"90% и больше от здоровой ноги"},
- {n:"Опросник психологической готовности ACL-RSI",w:"С 6 месяцев, раз в месяц",t:"65 баллов и больше (протокол — от 56; порог 65 выбран строже)"},
- {n:"Y-balance (композитный балл)",w:"С 6 месяцев, только по допуску",t:"Разница с здоровой ногой до 4 см"},
+ {n:"Y-balance, переднее направление (см)",w:"С 6 месяцев, только по допуску",t:"Разница со здоровой ногой до 4 см"},
  {n:"Функциональный скрининг движений (FMS)",w:"С 6 месяцев, только по допуску",t:"14 баллов и больше без асимметрии"},
  {n:"Тест на ловкость T-test",w:"С 7 месяцев, только по допуску",t:"Время в пределах нормы для уровня игрока, без боли и отека на следующий день"},
- {n:"Тест на ловкость pro agility (челнок 5-10-5)",w:"С 7 месяцев, только по допуску",t:"Одинаково быстро в обе стороны, без хромоты"},
- {n:"Тест на агильность (T-test)",w:"С 7 месяцев, только по допуску",t:"Без асимметрии между правой и левой ногой"}
+ {n:"Тест на ловкость pro agility (челнок 5-10-5)",w:"С 7 месяцев, только по допуску",t:"Одинаково быстро в обе стороны, без хромоты"}
 ];
 const RTS=[
  "Прошло не меньше 12 месяцев после операции (при ревизии спешка не нужна)",
@@ -409,7 +514,6 @@ const RTS=[
  "Сила квадрицепса и задней поверхности бедра 90% и больше от здоровой ноги",
  "Все прыжковые тесты 90% и больше от здоровой ноги",
  "Присед на одной ноге с хорошим контролем колена",
- "ACL-RSI не ниже 65 баллов, Артем сам чувствует готовность",
  "3–4 недели командных тренировок с контактом без реакции колена",
  "Письменный допуск хирурга и врача клуба"
 ];
@@ -441,7 +545,7 @@ function renderSummary(){
   const nextTxt=next?"Следующий этап: "+next.short:"Последний этап";
   document.getElementById("summary").innerHTML=main+
    '<div class="tile"><div class="k">Этап</div><div class="v">'+esc(p.short)+'</div><div class="s">'+esc(p.name)+'</div></div>'+
-   '<div class="tile"><div class="k">Даты этапа</div><div class="v" style="font-size:1.25rem">'+esc(phaseDates(p))+'</div><div class="s">'+esc(nextTxt)+'</div></div>'+
+   '<div class="tile"><div class="k">Ориентир по срокам</div><div class="v" style="font-size:1.25rem">'+esc(phaseDates(p))+'</div><div class="s">'+esc(nextTxt)+'</div></div>'+
    '<div class="tile"><div class="k">Возвращение в игру</div><div class="v" style="font-size:1.25rem">не раньше '+fmt(addDays(s,365))+'</div><div class="s">По критериям, не по календарю</div></div>';
 }
 function plural(n,a,b,c){const m=n%10,h=n%100;if(m===1&&h!==11)return a;if(m>=2&&m<=4&&(h<10||h>=20))return b;return c}
@@ -468,14 +572,14 @@ function infoAlerts(day){
     a.push('<div class="alert ok"><b>Протокол хирурга</b>'+esc(info.protocol)+'</div>');
   }
   if(info.graft==="unknown"||info.meniscus==="unknown"){
-    a.push('<div class="alert"><b>Данных об операции пока нет</b>Вид трансплантата и состояние менисков станут известны после 15.12. Внесите их во вкладке «Об операции», и здесь появятся нужные предупреждения.</div>');
+    a.push('<div class="alert"><b>Данных об операции пока нет</b>Вид трансплантата и состояние менисков уточните у хирурга. Внесите их во вкладке «Об операции», и здесь появятся нужные предупреждения.</div>');
   }
   if(info.graft==="hamstring") a.push('<div class="alert"><b>Трансплантат из подколенных мышц</b>Силовую работу задней поверхности бедра и нордик вводим позже и только по согласованию с хирургом.</div>');
   if(info.graft==="bptb") a.push('<div class="alert"><b>Трансплантат из связки надколенника</b>Особое внимание полному разгибанию и подвижности надколенника. Коленопреклонение может быть болезненным долго.</div>');
-  if(info.graft==="quad") a.push('<div class="alert"><b>Трансплантат из сухожилия четырехглавой мышцы</b>Квадрицепс восстанавливается медленнее: нужна электростимуляция и терпение с подъемом прямой ноги.</div>');
+  if(info.graft==="quad") a.push('<div class="alert"><b>Трансплантат из сухожилия четырехглавой мышцы</b>Квадрицепс восстанавливается медленнее: электростимуляцию обсуждают со специалистом.</div>');
   if(info.graft==="donor") a.push('<div class="alert"><b>Донорский трансплантат</b>Он перестраивается медленнее: сроки перехода к бегу и прыжкам ставим осторожнее и уточняем у хирурга.</div>');
-  if(info.meniscus==="repair") a.push('<div class="alert crit"><b>Шов мениска</b>Сгибание свыше 90° и нагрузку на ногу ограничивают на 4–6 недель. Следуйте указаниям хирурга строго.</div>');
-  if(info.smoke==="yes") a.push('<div class="alert"><b>Курение</b>Замедляет заживление (по протоколу на 30–50%). Сроки обсудите с хирургом, не сокращайте их самостоятельно.</div>');
+  if(info.meniscus==="repair") a.push('<div class="alert crit"><b>Шов мениска</b>Проверьте ограничения сгибания и опоры по выписке. Сроки и допустимая нагрузка зависят от вида шва.</div>');
+  if(info.smoke==="yes") a.push('<div class="alert"><b>Курение</b>Может замедлять заживление. Сроки обсудите с хирургом, не сокращайте их самостоятельно.</div>');
   if(info.comorb) a.push('<div class="alert"><b>Сопутствующие факторы</b>'+esc(info.comorb)+'. Учтите их при выборе сроков: обсудите с хирургом.</div>');
   if(info.weight||info.brace){
     a.push('<div class="alert ok"><b>Назначения хирурга</b>'+(info.weight?'Нагрузка: '+esc(info.weight)+'. ':'')+(info.brace?'Брейс: '+esc(info.brace)+'.':'')+'</div>');
@@ -484,30 +588,264 @@ function infoAlerts(day){
 }
 
 /* ---------- вкладка «Сегодня» ---------- */
+/* Пошаговая тренировка. Зачёт подхода только по явному нажатию. */
+let sessionTick=null, sessionView=null;
+function clearSession(){
+  clearInterval(sessionTick);
+  sessionView=null;
+  store.set("rehab.session",null);
+}
+function sessionKey(p,items){
+  return JSON.stringify([isoOf(today0()),p.id,items]);
+}
+function sessionState(key,total){
+  const saved=store.get("rehab.session",null);
+  if(saved&&saved.key===key&&Number.isInteger(saved.done)&&saved.done>=0&&saved.done<=total)return saved;
+  return {key,done:0,running:false,until:0,left:0};
+}
+function sessionTime(ms){
+  const n=Math.ceil(Math.max(0,ms)/1000);
+  return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+}
+function renderSession(p,items){
+  clearInterval(sessionTick);
+  sessionView=null;
+  if(!items.length)return "";
+  const key=sessionKey(p,items);
+  const total=items.reduce((sum,x)=>sum+x.sets,0);
+  const state=sessionState(key,total);
+  sessionView=state;
+  const button=(act,label,ghost=false)=>'<button type="button" class="btn'+(ghost?' ghost':'')+'" data-workout="'+act+'">'+label+'</button>';
+  const progress='<p class="muted" role="status">Выполнено подходов · '+state.done+' из '+total+'</p>';
+  let html='<section class="card" id="workout" aria-label="Тренировка">';
+  if(state.done===total){
+    html+='<h2>Тренировка завершена</h2>'+progress+'<div class="row"><a class="btn" href="#log">Записать самочувствие в дневник</a></div>';
+  }else if(!state.running){
+    html+='<h2>Тренировка на сегодня</h2>'+progress+'<ol>'+items.map(x=>'<li>'+esc(x.name)+' · '+x.sets+' × '+esc(x.dose)+'</li>').join("")+'</ol>'+
+      button("start",state.done||state.left?"Продолжить тренировку":"Начать тренировку");
+  }else{
+    let i=0,n=state.done;
+    while(n>=items[i].sets){n-=items[i].sets;i++}
+    const x=items[i],remaining=state.until?state.until-Date.now():state.left;
+    html+='<div class="muted">Упражнение '+(i+1)+' из '+items.length+'</div><h2>'+esc(x.name)+'</h2>'+progress;
+    if(remaining>0){
+      html+='<p>Отдых · <strong id="workout-clock" role="timer">'+sessionTime(remaining)+'</strong></p>'+
+        '<p class="muted">Далее · подход '+(n+1)+' из '+x.sets+' · '+esc(x.dose)+'</p><div class="row">'+
+        (state.until?button("pause","Пауза"):button("resume","Продолжить отсчёт"))+button("skip","Пропустить отдых",true);
+      if(state.until)sessionTick=setInterval(()=>{
+        const clock=document.getElementById("workout-clock");
+        if(!clock||sessionView!==state){clearInterval(sessionTick);return}
+        const ms=state.until-Date.now();
+        if(ms<=0){clearInterval(sessionTick);workoutAction("elapsed")}
+        else clock.textContent=sessionTime(ms);
+      },250);
+    }else{
+      html+='<p><b>Подход '+(n+1)+' из '+x.sets+' · '+esc(x.dose)+'</b></p>'+
+        (x.tip?'<p>'+esc(x.tip)+'</p>':'')+
+        (x.easy?'<p class="muted">Облегчённый вариант только по согласованию со специалистом · '+esc(x.easy)+'</p>':'')+
+        (/^https:\/\//i.test(x.video)?'<p><a href="'+esc(x.video)+'" target="_blank" rel="noopener noreferrer">Видео по теме ↗</a></p>':'')+
+        '<div class="row">'+button("done","Подход выполнен");
+    }
+    html+=button("stop","Остановить",true)+'</div>';
+  }
+  return html+'</section>';
+}
+function workoutAction(action){
+  const box=document.getElementById("workout");
+  if(!box)return;
+  const p=phaseFor(dayIndex()),items=currentItems(p),key=sessionKey(p,items);
+  if(!items.length){render();return}
+  const total=items.reduce((sum,x)=>sum+x.sets,0);
+  const state=sessionState(key,total),now=Date.now();
+  if(sessionView&&sessionView.key===key&&JSON.stringify(state)===JSON.stringify(sessionView)&&state.done<total){
+    if(action==="start")state.running=true;
+    else if(action==="stop"||action==="pause"){
+      if(state.until)state.left=Math.max(0,state.until-now);
+      state.until=0;
+      if(action==="stop")state.running=false;
+    }else if(action==="resume"){
+      state.until=now+state.left;state.left=0;
+    }else if(action==="skip"||action==="elapsed"){
+      state.until=state.left=0;
+    }else if(action==="done"&&state.running&&!state.left&&state.until<=now){
+      let n=state.done;
+      const current=items.find(x=>(n-=x.sets)<0);
+      state.done++;
+      state.running=state.done<total;
+      state.until=state.running&&current.rest>0?now+current.rest*1000:0;
+      if(!state.running){
+        const completed=store.get("rehab.done",{});
+        completed[isoOf(today0())]=true;
+        store.set("rehab.done",completed);
+      }
+    }
+    store.set("rehab.session",state);
+  }
+  box.outerHTML=renderSession(p,items);
+}
+document.addEventListener("click",event=>{
+  const button=event.target.closest("#workout [data-workout]");
+  if(button)workoutAction(button.dataset.workout);
+});
+/* Ориентировочная неделя задаёт дни. Упражнения включаются вручную по назначению. */
+const MOVES={
+ quad:["Сокращение квадрицепса","Дома","Напрягайте переднюю поверхность бедра плавно, дышите свободно.","Сократить время удержания.","LEWjkwSyZOQ"],
+ raise:["Подъём прямой ноги","Дома","Медленно поднимите и опустите ногу. Если колено сгибается, остановитесь.","Сокращение квадрицепса лёжа.","f0lcE98zVHc"],
+ slide:["Скольжение пяткой","Дома","Медленно скользите пяткой в пределах разрешённого сгибания, без рывков.","Уменьшить амплитуду.","https://www.southtees.nhs.uk/resources/active-knee-flexion/"],
+ squat:["Приседание","Дома","Медленно опускайтесь до разрешённой глубины. Колено направлено вдоль стопы.","Меньшая глубина с опорой.","https://www.nhs.uk/live-well/exercise/strength-and-flex-exercise-plan-how-to-videos/"],
+ bridge:["Ягодичный мостик","Дома","Поднимайте таз плавно и без прогиба в пояснице. Опора на обе ноги.","Меньшая высота подъёма.","WpQFJBfWIIo"],
+ press:["Жим ногами","Зал","Согласуйте угол и вес. Двигайтесь плавно, без резкого выпрямления коленей.","Уменьшить вес и амплитуду.","https://na.physitrack.com/home-exercise-video/leg-press---version-2"],
+ bike:["Велотренажёр","Зал","Плавный оборот без раскачивания таза. Не форсируйте сгибание.","Уменьшить сопротивление или время.","https://www.southtees.nhs.uk/resources/combined-cardiovascular/"],
+ pool:["Ходьба в воде","Бассейн","После полного заживления раны и допуска врача. Темп по назначению.","Сократить занятие.","https://na.physitrack.com/home-exercise-video/walking"],
+ core:["Наклон таза лёжа","Дома","Плавно наклоняйте таз на выдохе, не задерживайте дыхание.","Сократить удержание.","https://us.physitrack.com/home-exercise-video/pelvic-tilt-and-lift"],
+ balance:["Равновесие","Дома","Рядом с надёжной опорой, в разрешённом режиме нагрузки.","Опора руками.","https://us.physitrack.com/home-exercise-video/tandem-stance-balance---version-2"],
+ run:["Бег по прямой","Поле","Только по схеме специалиста. Остановитесь при боли или хромоте.","Согласовать переход на ходьбу.","MnBVw3in8B4"],
+ land:["Приземления","Зал","Под наблюдением специалиста. Приземляйтесь мягко, контролируйте положение коленей.","Отработать стойку без прыжка.","XI_VQQaPbIo"],
+ cone:["Смена направления","Поле","По разметке под контролем тренера. Тормозите постепенно.","Снизить скорость и угол поворота.","a2sCgSlOFlg"],
+ ball:["Работа с мячом","Поле","По заданию тренера, без контакта с соперником.","Передачи на месте.","https://www.fifatrainingcentre.com/en/practice/technical-activation/technical-activation-circuit-1.php"],
+ team:["Командная тренировка","Поле","Без контакта, пока врач отдельно его не разрешил. Укажите допустимые действия.","Работа отдельно от группы.","kbZ4YAp0ucs"],
+ game:["Игровое время","Поле","Только при действующем письменном допуске к матчу и согласованном лимите минут.","Обсудить участие только в разминке.","https://www.fifatrainingcentre.com/en/practice/returning-from-injury/returning-from-injury-landing-page.php"]
+};
+const SLOTS=[
+ ["bike squat bridge","pool core","","squat bridge","bike balance","pool",""],
+ Array(7).fill("quad raise slide"),
+ ["squat press bridge","pool","slide","squat press bridge","balance","pool",""],
+ ["squat press bridge","pool core","slide","squat press bridge","bike balance","pool",""],
+ ["squat press bridge","bike","core","squat press bridge","balance bike","pool",""],
+ ["run","squat press bridge","pool bike","run","squat press bridge","",""],
+ ["land cone","squat press bridge","run ball","land cone","squat press bridge","ball",""],
+ ["team","squat press bridge","team","ball","team","",""],
+ ["team","squat press bridge","team","ball","team","game",""]
+];
+const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+const weekday=d=>(d.getDay()+6)%7;
+function dayLabel(date){
+ const p=phaseFor(dayIndex());
+ if((p.id==="p0")!==(isoOf(date)<info.date))return "Этап уточняется";
+ if(date<addDays(parseDate(info.date),p.from))return "См. дневник";
+ const day=isoOf(date),i=weekday(date),plan=planFor(p);
+ if(!SLOTS[PHASES.indexOf(p)][i])return "Отдых";
+ if(day<isoOf(today0()))return "История за день";
+ if(!plan||day>plan.until)return "По расписанию · "+p.week[i];
+ const names=plan.items.filter(x=>x.days.includes(i)).map(x=>MOVES[x.id][0]);
+ return names.length?names.join(" · "):"Нет назначений";
+}
+function resetSessionPlan(){store.set("rehab.plan",null);clearSession()}
+function planFor(p){
+ const plan=store.get("rehab.plan",null);
+ return plan&&plan.stage===p.id&&plan.info===clinicalKey()?plan:null;
+}
+function pauseReason(){
+ const today=isoOf(today0()),m=store.get("rehab.morning",{}),r=m[today],y=m[isoOf(addDays(today0(),-1))];
+ if(!r)return "Заполните утреннюю проверку.";
+ const latest=lastWith("pain");
+ if(latest?.date===today&&Number(latest.pain)>r.pain)return "В дневнике боль выше утренней. Приостановите занятие и обсудите симптомы со специалистом.";
+ if(r.worse||r.swelling==="more"||r.pain===10||y&&r.pain>y.pain)
+   return "Самочувствие ухудшилось. Приостановите тренировку и свяжитесь с лечащим специалистом.";
+ if(PHASES.indexOf(phaseFor(dayIndex()))>=4&&(r.pain>0||r.swelling!=="no"))
+   return "Есть боль или отёк. До новой нагрузки обсудите состояние колена со специалистом.";
+ return "";
+}
+function missingInfo(p){
+ return p.id!=="p0"&&(!info.protocol.trim()||!info.weight.trim()||!info.brace.trim()||info.graft==="unknown"||info.meniscus==="unknown");
+}
+function reviewReason(p){
+ if(PHASES.indexOf(p)<5)return "";
+ const prev=PHASES[PHASES.indexOf(p)-1];
+ if(readiness(prev).some(r=>r.st!=="ok"))return "Перед нагрузкой обновите или обсудите со специалистом показатели предыдущего этапа.";
+ if(p.id==="p8"&&!RTS.every((_,j)=>store.get("rehab.rts2",{})[j]===true))return "Уточните допуск к игре в разделе «Тесты и допуск».";
+ return "";
+}
+function currentItems(p){
+ const plan=planFor(p),i=weekday(today0()),slots=SLOTS[PHASES.indexOf(p)][i].split(" ");
+ if(!plan||plan.until<isoOf(today0())||missingInfo(p)||pauseReason()||reviewReason(p))return [];
+ return plan.items.filter(x=>slots.includes(x.id)&&x.days.includes(i));
+}
+function renderMorning(){
+ const r=store.get("rehab.morning",{})[isoOf(today0())],why=pauseReason();
+ return '<details class="card" '+(r?'':'open')+'><summary><b>Утренняя проверка</b> · '+(r?'боль '+r.pain+'/10 · изменить':'до занятия')+'</summary>'+
+ '<form class="f" id="morning"><label>Боль в покое от 0 до 10<input type="number" name="pain" value="'+(r?r.pain:"")+'" required min="0" max="10"></label>'+
+ '<label>Отёк<select name="swelling" required><option value="">Выберите</option>'+[["no","Нет"],["same","Есть, без роста"],["more","Появился или вырос"]].map(([v,n])=>opt(v,r?.swelling,n)).join("")+'</select></label>'+
+ '<label>После прошлой нагрузки<select name="change" required><option value="">Выберите</option>'+opt("ok",r&&!r.worse?"ok":"","Без ухудшения или впервые")+opt("worse",r?.worse?"worse":"","Стало хуже")+'</select></label>'+
+ '<div class="wide"><button class="btn">Сохранить самочувствие</button></div></form></details>'+
+ (r&&why?'<div role="alert" class="alert crit">'+esc(why)+'</div>':'');
+}
+function renderPlan(p){
+ const plan=planFor(p),slots=SLOTS[PHASES.indexOf(p)];
+ const places=["Дома","Зал","Бассейн","Поле"];
+ const moves=[...new Set(slots.join(" ").split(" ").filter(Boolean))].sort((a,b)=>places.indexOf(MOVES[a][1])-places.indexOf(MOVES[b][1]));
+ if(missingInfo(p))return '<div class="card"><h2>Сначала внесите назначения</h2><p>Укажите трансплантат, состояние менисков, нагрузку, ортез и протокол. Если ограничений нет, так и запишите со слов врача.</p><a href="#info" class="btn ghost">Об операции</a></div>';
+ return '<details class="card" id="plan"><summary><b>'+(plan?'Изменить упражнения':'Выбрать разрешённые упражнения')+'</b></summary>'+
+ '<p>Отметьте только согласованные со специалистом движения и дни. Перенесите из назначения повторы или время, темп, вес и предел сгибания. Текст выписки приложение автоматически не разбирает.</p>'+
+ '<p class="muted">Увеличивайте нагрузку только по новому назначению с учётом реакции на следующее утро. Видео на английском открываются через интернет. Это примеры от NHS, Physitrack и FIFA. Выполняйте только согласованную часть.</p>'+
+ '<form class="f" id="rx" data-stage="'+p.id+'">'+moves.map((id,j)=>{
+ const [name,place]=MOVES[id],x=plan?.items.find(v=>v.id===id);
+ const heading=!j||MOVES[moves[j-1]][1]!==place?'<h3 class="wide rx-group">'+place+'</h3>':'';
+ return heading+'<div class="wide rx-item"><label class="inline"><input type="checkbox" name="move" value="'+id+'" '+(x?'checked':'')+'>'+name+'</label><fieldset '+(x?'':'disabled hidden')+'><legend>Назначение</legend><div class="row">'+
+ slots.map((s,i)=>s.split(" ").includes(id)?'<label class="inline"><input type="checkbox" name="day" value="'+i+'" '+(x?.days.includes(i)?'checked':'')+'>'+DAYS[i]+'</label>':'').join("")+
+ '</div><div class="rx-grid"><label>Подходы<input type="number" name="sets" min="1" max="99" required value="'+(x?.sets??'')+'"></label><label>Отдых, сек<input type="number" name="rest" min="0" max="3600" required value="'+(x?.rest??'')+'"></label></div>'+
+ '<label>На один подход<input name="dose" required pattern=".*\\S.*" maxlength="160" placeholder="Повторы, темп и ограничения" value="'+esc(x?.dose||"")+'"></label>'+
+ '<label>Видео от специалиста (необязательно)<input type="url" name="link" pattern="https://.+" placeholder="https://" value="'+esc(x?.link||"")+'"></label></fieldset></div>';
+ }).join("")+'<label class="wide">Согласовано по дату включительно<input type="date" name="until" required min="'+isoOf(today0())+'" value="'+esc(plan?.until||"")+'"></label>'+
+ '<label class="wide inline"><input type="checkbox" required>Специалист разрешил выбранные упражнения в этом объёме с учётом всех ограничений</label>'+
+ '<div class="wide"><p class="muted">Изменение плана сбросит текущий счётчик подходов. Дневник сохранится.</p><button class="btn">Сохранить план</button> <span role="alert" id="rx-error"></span></div></form></details>';
+}
+document.addEventListener("change",e=>{
+ if(!e.target.matches('#rx [name="move"]'))return;
+ const f=e.target.closest(".rx-item").querySelector("fieldset");
+ f.hidden=f.disabled=!e.target.checked;
+});
+document.addEventListener("submit",e=>{
+ const form=e.target,data=new FormData(form),today=isoOf(today0()),p=phaseFor(dayIndex());
+ if(form.id==="morning"){
+   const m=store.get("rehab.morning",{});
+   m[today]={pain:Number(data.get("pain")),swelling:data.get("swelling"),worse:data.get("change")==="worse"};
+   store.set("rehab.morning",m);
+ }else if(form.id==="rx"){
+   if(form.dataset.stage!==p.id||missingInfo(p)){render();return}
+   const items=[];
+   for(const input of form.querySelectorAll('[name="move"]:checked')){
+     const id=input.value,f=input.closest(".rx-item").querySelector("fieldset"),get=k=>f.querySelector('[name="'+k+'"]').value.trim();
+     const days=[...f.querySelectorAll('[name="day"]:checked')].map(c=>Number(c.value));
+     const [name,place,tip,easy,url=""]=MOVES[id],link=get("link");
+     if(!days.length){document.getElementById("rx-error").textContent="Выберите дни для упражнения «"+name+"».";f.querySelector("input").focus();return}
+     items.push({id,days,name:name+" · "+place,dose:get("dose"),sets:Number(get("sets")),rest:Number(get("rest")),tip,easy,link,video:link||(url&&!url.startsWith("https:")?"https://www.youtube.com/watch?v="+url:url)});
+   }
+   resetSessionPlan();
+   if(items.length)store.set("rehab.plan",{info:clinicalKey(),stage:p.id,until:data.get("until"),items});
+ }else return;
+ render();document.getElementById("view").scrollIntoView({block:"start"});
+});
 function renderToday(){
-  const day=dayIndex(), p=phaseFor(day);
-  const key="rehab.daily."+isoOf(today0())+"."+p.id;
-  let html=timeline(p);
-  html+='<div class="grid2"><div class="card"><h2>Задачи на сегодня</h2>'+checks(key,p.daily)+'</div>';
-  html+='<div class="card"><h2>Важно сейчас</h2>'+infoAlerts(day)+'</div></div>';
-  html+=renderReadiness(p);
-  if(BALL[p.id]) html+='<div class="card"><h2>Футбольный блок этапа</h2>'+renderBall(p.id).replace('<h3 style="margin-top:12px">С мячом</h3>','')+'</div>';
-  if(p.prep) html+='<div class="card"><h2>Подготовка дома</h2>'+checks("rehab.prep",p.prep)+'</div>';
-  html+='<div class="card"><h2>Цели этапа</h2>'+list(p.goals)+'</div>';
-  html+='<div class="card"><h2>Когда звонить врачу</h2>'+RED.map(x=>'<div class="alert crit">'+esc(x)+'</div>').join("")+'</div>';
-  return html;
+ const day=dayIndex(),p=phaseFor(day),today=isoOf(today0()),plan=planFor(p),items=currentItems(p);
+ const i=weekday(today0()),rest=!SLOTS[PHASES.indexOf(p)][i],expired=plan&&plan.until<today;
+ const visits=store.get("rehab.visits",[]).filter(v=>v.day===today).sort((a,b)=>a.time.localeCompare(b.time));
+ const summary=rest?"День отдыха. Тренировка не запланирована.":expired?"Срок плана истёк. Уточните назначения.":!plan?"Нет согласованного плана упражнений.":pauseReason()||reviewReason(p)?"Тренировка на паузе.":!items.length?"На сегодня нет назначенных упражнений.":"План согласован до "+fmt(parseDate(plan.until))+" включительно.";
+ let html='<div class="card"><p class="muted">'+DAYS[i]+' · '+fmt(today0())+' · '+esc(p.name)+'</p><h2>'+(rest?"Отдых":!plan||expired?"План на сегодня":esc(dayLabel(today0())))+'</h2><p>'+summary+'</p>'+
+ visits.map(v=>'<div class="alert"><b>Приём · '+esc(v.time)+'</b>'+esc(v.title)+'</div>').join("")+
+ '<div class="row"><a href="#log">Дневник и календарь</a><a href="#info">Назначения</a></div></div>';
+ html+='<details class="card"><summary>Когда нужна срочная помощь</summary>'+RED.map(x=>'<div class="alert crit">'+esc(x)+'</div>').join("")+'</details>';
+ html+=renderMorning();
+ if(!rest&&reviewReason(p))html+='<div class="alert">'+esc(reviewReason(p))+' <a href="#tests">Открыть тесты</a></div>';
+ if(p.id!=="p0"&&!missingInfo(p))html+='<div class="alert"><b>Ограничения врача</b>'+esc(info.weight)+' · '+esc(info.brace)+'<details><summary>Протокол</summary>'+esc(info.protocol)+'</details></div>';
+ html+=renderSession(p,items)+renderPlan(p);
+ html+='<p class="muted">Утренние отметки, календарь, план и допуски хранятся в этом браузере. Видео требуют интернета.</p>';
+ if(p.prep)html+='<div class="card"><h2>Подготовка дома</h2>'+checks("rehab.prep",p.prep)+'</div>';
+ html+=renderReadiness(p)+renderGate(p);
+ html+='<div class="grid2"><div class="card"><h2>Цели этапа</h2>'+list(p.goals)+'</div><div class="card"><h2>Важно сейчас</h2>'+infoAlerts(day)+'</div></div>';
+ return html+timeline(p);
 }
 
 /* ---------- вкладка «Все этапы» ---------- */
 function renderPhases(){
   const cur=phaseFor(dayIndex());
-  return timeline(cur)+PHASES.map(p=>{
+  return '<div class="notice">Здесь собраны примеры для обсуждения со специалистом. Ваш план на день находится во вкладке «Сегодня».</div>'+timeline(cur)+PHASES.map(p=>{
     const now=p===cur;
     let h='<details class="phase"'+(now?' open':'')+'><summary>'+esc(p.name)+(now?'<span class="pill">сейчас</span>':'')+'<span class="dt">'+esc(phaseDates(p))+'</span></summary><div class="body">';
     h+='<h3>Цели</h3>'+list(p.goals);
-    h+='<div class="grid2" style="margin-top:12px"><div><h3 class="h-do">Что делаем</h3>'+list(p.doit)+'</div><div><h3 class="h-avoid">Чего избегаем</h3>'+list(p.avoid)+'</div></div>';
+    h+='<div class="grid2" style="margin-top:12px"><div><h3 class="h-do">Примеры для обсуждения</h3>'+list(p.doit)+'</div><div><h3 class="h-avoid">Чего избегаем</h3>'+list(p.avoid)+'</div></div>';
     h+=renderBall(p.id);
-    h+='<h3 style="margin-top:12px">Критерии перехода дальше</h3>'+checks("rehab.crit."+p.id,p.criteria);
+    h+='<h3 style="margin-top:12px">Критерии перехода дальше</h3>'+(now?checks(gateKey(p),p.criteria):list(p.criteria));
     h+='<h3 style="margin-top:12px">Типовая неделя</h3><div class="week">'+["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((d,i)=>'<div><b>'+d+'</b>'+esc(p.week[i])+'</div>').join("")+'</div>';
     return h+'</div></details>';
   }).join("");
@@ -521,32 +859,42 @@ const LSI_TESTS=[
  {id:"triple",n:"Тройной прыжок на дальность",u:"см",k:"high"},
  {id:"cross",n:"Прыжок с перекрестом на дальность",u:"см",k:"high"},
  {id:"timed",n:"Прыжки на 6 метров на время",u:"секунды",k:"low"},
- {id:"ybal",n:"Y-balance, вперед",u:"см",k:"diff"},
- {id:"rsi",n:"ACL-RSI (психологическая готовность)",u:"баллы 0–100",k:"score"}
+ {id:"ybal",n:"Y-balance, переднее направление (см)",u:"см",k:"diff"}
 ];
 const LSI_BY=Object.fromEntries(LSI_TESTS.map(t=>[t.id,t]));
 function lsiResult(r){
   const t=LSI_BY[r.test],h=Number(r.h),o=Number(r.o);
-  if(t.k==="score") return {val:o,txt:Math.round(o)+" баллов",pass:o>=65};
   if(t.k==="diff"){const d=Math.abs(h-o);return {val:d,txt:"разница "+d.toFixed(1)+" см",pass:d<=4}}
   const v=t.k==="low"?h/o*100:o/h*100;
-  return {val:v,txt:Math.round(v)+"%",pass:v>=90};
+  return {val:v,txt:Math.floor(v*10)/10+"%",pass:v>=90};
 }
-function latestLsi(){
-  const out={};store.get("rehab.lsi",[]).slice().sort((a,b)=>a.date<b.date?-1:1).forEach(r=>{if(LSI_BY[r.test])out[r.test]=r});
+function eligibleMeasurement(r){
+  const today=isoOf(today0());
+  return !!r.date&&r.date<=today&&(today<info.date||r.date>=info.date);
+}
+function recentMeasurement(r,days){
+  return eligibleMeasurement(r)&&r.date>=isoOf(addDays(today0(),1-days));
+}
+function latestLsi(includeStale=false){
+  const out={};
+  for(const r of store.get("rehab.lsi",[])){
+    if(!LSI_BY[r.test]||!eligibleMeasurement(r)||(!includeStale&&!recentMeasurement(r,42))) continue;
+    if(!out[r.test]||out[r.test].date<=r.date) out[r.test]=r;
+  }
   return out;
 }
 function renderLsi(){
-  const all=store.get("rehab.lsi",[]).slice().sort((a,b)=>a.date<b.date?1:-1),last=latestLsi();
-  let h='<div class="card"><h2>Калькулятор симметрии</h2><p class="muted">Введите результат здоровой (левой) и оперированной (правой) ноги. Сайт посчитает процент: к игре нужно 90% и выше. Для ACL-RSI заполните только поле оперированной ноги.</p>'+
+  const all=store.get("rehab.lsi",[]).filter(r=>LSI_BY[r.test]).reverse().sort((a,b)=>b.date.localeCompare(a.date)),last=latestLsi(true);
+  let h='<div class="card"><h2>Калькулятор симметрии</h2><p class="muted">Введите результаты обеих ног в одинаковых единицах. Для силы и прыжков ориентир — 90%, для Y-balance — разница до 4 см. Эти показатели сами по себе не дают допуска к игре.</p>'+
    '<form class="f" id="lsiform"><label>Тест<select id="s-test">'+LSI_TESTS.map(t=>'<option value="'+t.id+'">'+esc(t.n)+'</option>').join("")+'</select></label>'+
-   '<label>Дата<input type="date" id="s-date" value="'+isoOf(today0())+'" required></label>'+
-   '<label>Здоровая нога<input type="number" id="s-h" step="0.1" min="0"></label>'+
-   '<label>Оперированная нога или балл<input type="number" id="s-o" step="0.1" min="0" required></label>'+
+   '<label>Дата<input type="date" id="s-date" value="'+isoOf(today0())+'" max="'+isoOf(today0())+'" required></label>'+
+   '<label>Здоровая нога<input type="number" id="s-h" step="0.1" min="0.1" required></label>'+
+   '<label>Оперированная нога<input type="number" id="s-o" step="0.1" min="0.1" required></label>'+
    '<div class="wide row"><button class="btn" type="submit">Посчитать и сохранить</button><span id="s-err" role="alert" style="color:var(--crit);font-size:.9rem"></span></div></form></div>';
   h+='<div class="card"><h2>Последние результаты</h2><div class="tablewrap"><table><thead><tr><th>Тест</th><th>Дата</th><th class="num">Результат</th><th>Статус</th></tr></thead><tbody>'+
    LSI_TESTS.map(t=>{const r=last[t.id];if(!r)return '<tr><td>'+esc(t.n)+'</td><td class="muted">—</td><td class="num muted">—</td><td><span class="st st-na">нет данных</span></td></tr>';
-     const x=lsiResult(r);return '<tr><td>'+esc(t.n)+'</td><td>'+fmt(parseDate(r.date))+'</td><td class="num">'+esc(x.txt)+'</td><td><span class="st '+(x.pass?"st-ok":"st-no")+'">'+(x.pass?"норма":"ниже нормы")+'</span></td></tr>'}).join("")+
+     const x=lsiResult(r),fresh=recentMeasurement(r,42);
+     return '<tr><td>'+esc(t.n)+'</td><td>'+fmt(parseDate(r.date))+'</td><td class="num">'+esc(x.txt)+'</td><td><span class="st '+(!fresh?"st-na":x.pass?"st-ok":"st-no")+'">'+(!fresh?"обновите тест":x.pass?"ориентир достигнут":"вне ориентира")+'</span></td></tr>'}).join("")+
    '</tbody></table></div>';
   if(all.length) h+='<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Вся история ('+all.length+')</summary><div class="tablewrap"><table><tbody>'+
    all.map(r=>'<tr><td>'+fmt(parseDate(r.date))+'</td><td>'+esc(LSI_BY[r.test]?LSI_BY[r.test].n:r.test)+'</td><td class="num">'+nv(r.h)+' / '+nv(r.o)+'</td><td class="num">'+esc(lsiResult(r).txt)+'</td><td><button class="btn ghost" data-dell="'+r.id+'" aria-label="Удалить результат">×</button></td></tr>').join("")+'</tbody></table></div></details>';
@@ -555,31 +903,56 @@ function renderLsi(){
 
 /* ---------- готовность к следующему этапу ---------- */
 function lastLog(){const l=store.get("rehab.log",[]).slice().sort((a,b)=>a.date<b.date?-1:1);return l.length?l[l.length-1]:null}
-function lastWith(f){const l=store.get("rehab.log",[]).filter(r=>has(r[f])).sort((a,b)=>a.date<b.date?-1:1);return l.length?l[l.length-1]:null}
+function lastWith(f){
+  let last=null;
+  for(const r of store.get("rehab.log",[])){
+    if(eligibleMeasurement(r)&&has(r[f])&&(!last||r.date>=last.date)) last=r;
+  }
+  return last;
+}
 function readiness(p){
-  const R=[],L=latestLsi();
-  const chk=(label,ok,detail)=>R.push({label,st:ok===null?"na":ok?"ok":"no",detail:detail||""});
-  const val=f=>{const r=lastWith(f);return r?Number(r[f]):null};
-  const pain=val("pain"),ext=val("ext"),flex=val("flex"),hf=val("hflex"),c=lastWith("circ"),hc=lastWith("hcirc");
-  const fx=(min)=>chk("Сгибание не меньше "+min+"°",flex===null?null:flex>=min,flex===null?"":"сейчас "+flex+"°");
-  const ex=()=>chk("Разгибание полное (0°)",ext===null?null:ext<=0,ext===null?"":"дефицит "+ext+"°");
-  const ls=(id,min)=>{const r=L[id];const x=r?lsiResult(r):null;chk(LSI_BY[id].n+(LSI_BY[id].k==="score"?" не ниже 65":LSI_BY[id].k==="diff"?": разница до 4 см":" от "+min+"%"),x?(LSI_BY[id].k==="high"||LSI_BY[id].k==="low"?x.val>=min:x.pass):null,x?x.txt:"")};
-  const sw=()=>{if(c&&hc){const d=Number(c.circ)-Number(hc.hcirc);chk("Отек: разница с здоровым коленом до 1 см",d<=1,"разница "+d.toFixed(1)+" см")}else chk("Отек: разница с здоровым коленом до 1 см",null)};
+  const R=[],L=latestLsi(true);
+  function check(label,rows,pass,detail,days=7){
+    const dates=[...new Set(rows.filter(Boolean).map(r=>r.date))].map(d=>fmt(parseDate(d)));
+    const stale=rows.some(r=>r&&!recentMeasurement(r,days));
+    const st=stale||rows.some(r=>!r)||pass===null?"na":pass?"ok":"no";
+    R.push({label,st,detail:[detail,dates.join(" / "),stale?"обновите замер":""].filter(Boolean).join(" · ")});
+  }
+  function single(label,key,pass,unit="°"){
+    const r=lastWith(key);
+    check(label,[r],r&&pass(Number(r[key])),r?r[key]+unit:"");
+  }
+  const fx=min=>single("Сгибание не меньше "+min+"°","flex",v=>v>=min);
+  const ex=()=>single("Разгибание полное (0°)","ext",v=>v<=0);
+  function compareFlex(run){
+    const a=lastWith("flex"),b=lastWith("hflex"),label=run?"Сгибание от 95% здоровой ноги":"Сгибание в пределах 5° от здоровой ноги";
+    const pass=a&&b&&Number(b.hflex)>0?Number(a.flex)>=(run?Number(b.hflex)*0.95:Number(b.hflex)-5):null;
+    check(label,[a,b],pass,[a&&a.flex+"°",b&&"здоровая "+b.hflex+"°"].filter(Boolean).join(", "));
+  }
+  function ls(id,min){
+    const t=LSI_BY[id],r=L[id],x=r&&lsiResult(r);
+    check(t.n+(t.k==="diff"?" — разница до 4 см":" от "+min+"%"),[r],x&&(t.k==="diff"?x.pass:x.val>=min),x&&x.txt,42);
+  }
+  function sw(){
+    const a=lastWith("circ"),b=lastWith("hcirc");
+    const d=a&&b&&a.date===b.date?Math.abs(Number(a.circ)-Number(b.hcirc)):null;
+    check("Разница окружности коленей до 1 см",[a,b],d===null?null:d<=1,d===null?"Нужны оба замера за один день":d.toFixed(1)+" см");
+  }
   switch(p.id){
-    case "p0": ex();chk("Сгибание как на здоровой ноге",flex===null||hf===null?null:flex>=hf-5,flex===null?"":"сейчас "+flex+"°"+(hf!==null?", здоровая "+hf+"°":""));sw();break;
-    case "p1": chk("Боль в покое не выше 4 из 10",pain===null?null:pain<=4,pain===null?"":"сейчас "+pain);ex();fx(90);break;
+    case "p0": ex();compareFlex(false);sw();break;
+    case "p1": single("Боль в покое не выше 4 из 10","pain",v=>v<=4," из 10");ex();fx(90);break;
     case "p2": ex();fx(120);sw();break;
     case "p3": ex();fx(125);ls("quad",60);break;
-    case "p4": ls("quad",80);ls("ham",80);sw();break;
+    case "p4": ex();compareFlex(true);ls("quad",80);ls("ham",80);sw();break;
     case "p5": ls("quad",85);ls("ham",85);break;
     case "p6": ["quad","ham","single","triple","cross","timed"].forEach(id=>ls(id,90));break;
-    default: ["quad","ham","single","triple","cross","timed"].forEach(id=>ls(id,90));ls("ybal");ls("rsi");
+    default: ["quad","ham","single","triple","cross","timed"].forEach(id=>ls(id,90));ls("ybal");
   }
   return R;
 }
 function renderReadiness(p){
   const R=readiness(p),ok=R.filter(r=>r.st==="ok").length;
-  return '<div class="card"><h2>Готовность к следующему этапу</h2><p class="muted" style="font-size:.88rem">По последним записям дневника и тестам. Это подсказка, а не допуск: решение о переходе принимает хирург.</p>'+
+  return '<div class="card"><h2>Готовность к следующему этапу</h2><p class="muted" style="font-size:.88rem">Приложение учитывает дневник за последние 7 календарных дней и тесты за 42 календарных дня, включая сегодня. После операции учитываются только замеры со дня операции. Эти сроки служат напоминанием об обновлении данных и не являются медицинскими нормативами. Переход разрешает хирург.</p>'+
    '<ul class="checks">'+R.map(r=>'<li><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--line)"><span>'+esc(r.label)+(r.detail?' <span class="muted">· '+esc(r.detail)+'</span>':'')+'</span><span class="st st-'+r.st+'">'+(r.st==="ok"?"выполнено":r.st==="no"?"не выполнено":"нет данных")+'</span></div></li>').join("")+'</ul>'+
    '<div class="row" style="margin-top:10px"><b>'+ok+' из '+R.length+'</b><button class="btn ghost" type="button" data-report="1">Сводка для врача</button><span class="muted" id="copied2" role="status"></span></div></div>';
 }
@@ -587,17 +960,23 @@ function renderReadiness(p){
 /* ---------- сводка для врача ---------- */
 function doctorReport(){
   const day=dayIndex(),p=phaseFor(day),s=parseDate(info.date);
-  const lines=["Артем Сысоев · ревизия ПКС, правое колено","Операция: "+fmt(s)+(day>=0?" · день "+(day+1):" · до операции "+(-day)+" дн."),"Этап: "+p.name+" ("+phaseDates(p)+")"];
+  const lines=["Ревизия ПКС","Операция: "+fmt(s)+(day>=0?" · день "+(day+1):" · до операции "+(-day)+" дн."),"Этап: "+p.name+" ("+phaseDates(p)+")"];
   if(info.graft!=="unknown") lines.push("Трансплантат: "+{hamstring:"подколенные",bptb:"связка надколенника",quad:"сухожилие квадрицепса",donor:"донорский"}[info.graft]);
-  const from=isoOf(addDays(today0(),-7));
-  const log=store.get("rehab.log",[]).filter(r=>r.date>=from).sort((a,b)=>a.date<b.date?-1:1);
+  const from=isoOf(addDays(today0(),-6)),to=isoOf(today0());
+  const m=store.get("rehab.morning",{}),done=store.get("rehab.done",{});
+  lines.push("","Утренние отметки и занятия за 7 дней");
+  for(let i=6;i>=0;i--){
+    const d=addDays(today0(),-i),key=isoOf(d),r=m[key];
+    lines.push(fmt(d)+" · "+(r?"боль "+r.pain+"/10, отёк "+({no:"отсутствует",same:"без роста",more:"увеличился"}[r.swelling])+(r.worse?", стало хуже":""):"нет утренней отметки")+(done[key]?" · занятие выполнено":""));
+  }
+  const log=store.get("rehab.log",[]).filter(r=>r.date>=from&&r.date<=to).sort((a,b)=>a.date<b.date?-1:1);
   lines.push("","Дневник за 7 дней:");
   if(!log.length) lines.push("  записей нет");
   log.forEach(r=>lines.push("  "+fmt(parseDate(r.date))+": боль "+(r.pain||"—")+", разгибание "+(r.ext||"—")+"°, сгибание "+(r.flex||"—")+"°"+(r.mode?" ("+(r.mode==="а"?"активно":"пассивно")+")":"")+(has(r.hflex)?", здоровая "+r.hflex+"°":"")+", колено "+(r.circ||"—")+" см"+(has(r.hcirc)?" / здоровое "+r.hcirc+" см":"")+(r.note?". "+r.note:"")));
   const L=latestLsi();
   if(Object.keys(L).length){lines.push("","Тесты (последние):");Object.values(L).forEach(r=>lines.push("  "+LSI_BY[r.test].n+": "+lsiResult(r).txt+" ("+fmt(parseDate(r.date))+")"))}
   lines.push("","Критерии этапа:");readiness(p).forEach(r=>lines.push("  "+(r.st==="ok"?"[+] ":r.st==="no"?"[-] ":"[?] ")+r.label+(r.detail?" ("+r.detail+")":"")));
-  const ds=store.get("rehab.decisions",[]).slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,5);
+  const ds=store.get("rehab.decisions",[]).filter(r=>r.date<=to).slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,5);
   if(ds.length){lines.push("","Последние решения хирурга:");ds.forEach(d=>lines.push("  "+fmt(parseDate(d.date))+": "+d.text))}
   return lines.join("\n");
 }
@@ -605,21 +984,21 @@ function doctorReport(){
 /* ---------- футбольный блок этапов 6–8 ---------- */
 const BALL={
  p6:[
-  {n:"Передачи в квадрате",aim:"Вернуть точность передач и устойчивость на опорной ноге",area:"10×10 м",pl:"Артем и 1–2 партнера",time:"4 × 4 мин, отдых 1 мин",cue:"Опорная нога слегка согнута, колено над стопой",up:"В одно касание, затем длинные передачи на 20–30 м",down:"Передачи стоя на месте, короткие"},
-  {n:"Торможение и разворот с мячом",aim:"Контролируемая остановка перед сменой направления",area:"Дорожка 20 м с конусами",pl:"Артем",time:"2 серии × 6–8 повторов, отдых 60–90 с",cue:"Короткие шаги перед остановкой, таз низко, колено не уходит внутрь",up:"Разворот по сигналу тренера, а не по конусу",down:"Без мяча, на 50% скорости"},
-  {n:"Прыжок и прием мяча головой",aim:"Мягкое приземление после прыжка",area:"Штрафная площадь",pl:"Артем и подающий",time:"3 × 6 подач, отдых 90 с",cue:"Толчок двумя ногами, приземление мягкое на две ноги",up:"Приземление на одну ногу, затем шаг в сторону",down:"Подача в руки, без прыжка"},
-  {n:"Бег спиной и закрывание",aim:"Перемещения защитника лицом к игре",area:"15×20 м",pl:"Артем и тренер с мячом",time:"6 × 20 с, отдых 40 с",cue:"Корпус вполоборота, боковые шаги, не перекрещивать ноги на скорости",up:"Смена направления по движению мяча",down:"Шагом"}
+  {n:"Передачи в квадрате",aim:"Вернуть точность передач и устойчивость на опорной ноге",area:"10×10 м",pl:"игрок и 1–2 партнера",time:"4 × 4 мин, отдых 1 мин",cue:"Опорная нога слегка согнута, колено над стопой",up:"В одно касание, затем длинные передачи на 20–30 м",down:"Передачи стоя на месте, короткие"},
+  {n:"Торможение и разворот с мячом",aim:"Контролируемая остановка перед сменой направления",area:"Дорожка 20 м с конусами",pl:"игрок",time:"2 серии × 6–8 повторов, отдых 60–90 с",cue:"Короткие шаги перед остановкой, таз низко, колено не уходит внутрь",up:"Разворот по сигналу тренера, а не по конусу",down:"Без мяча, на 50% скорости"},
+  {n:"Прыжок и прием мяча головой",aim:"Мягкое приземление после прыжка",area:"Штрафная площадь",pl:"игрок и подающий",time:"3 × 6 подач, отдых 90 с",cue:"Толчок двумя ногами, приземление мягкое на две ноги",up:"Приземление на одну ногу, затем шаг в сторону",down:"Подача в руки, без прыжка"},
+  {n:"Бег спиной и закрывание",aim:"Перемещения защитника лицом к игре",area:"15×20 м",pl:"игрок и тренер с мячом",time:"6 × 20 с, отдых 40 с",cue:"Корпус вполоборота, боковые шаги, не перекрещивать ноги на скорости",up:"Смена направления по движению мяча",down:"Шагом"}
  ],
  p7:[
-  {n:"1 на 1 в коридоре",aim:"Отбор мяча: сначала без контакта, потом с контактом",area:"Коридор 10×20 м",pl:"Артем против нападающего",time:"6 × 30 с, отдых 90 с",cue:"Стойка вполоборота, держать дистанцию, не бросаться в ноги",up:"Разрешен контакт плечом, затем полный",down:"Нападающий на 50% скорости"},
-  {n:"Игра 5 на 5 плюс 2",aim:"Игровые решения при контролируемой нагрузке",area:"30×25 м",pl:"12 игроков",time:"4 × 4 мин, отдых 2 мин",cue:"Осмотреться до приема мяча, выбирать безопасную позицию",up:"Ограничение касаний, больше площадь",down:"Артем без отбора, только позиционно"},
-  {n:"Борьба в воздухе",aim:"Приземление при контакте с соперником",area:"Штрафная площадь",pl:"Артем, соперник, подающий",time:"2 × 6 подач, отдых 90 с",cue:"Толчок двумя ногами, приземление на две",up:"Соперник прыгает в полную силу",down:"Соперник стоит пассивно"},
+  {n:"1 на 1 в коридоре",aim:"Отбор мяча: сначала без контакта, потом с контактом",area:"Коридор 10×20 м",pl:"игрок против нападающего",time:"6 × 30 с, отдых 90 с",cue:"Стойка вполоборота, держать дистанцию, не бросаться в ноги",up:"Разрешен контакт плечом, затем полный",down:"Нападающий на 50% скорости"},
+  {n:"Игра 5 на 5 плюс 2",aim:"Игровые решения при контролируемой нагрузке",area:"30×25 м",pl:"12 игроков",time:"4 × 4 мин, отдых 2 мин",cue:"Осмотреться до приема мяча, выбирать безопасную позицию",up:"Ограничение касаний, больше площадь",down:"игрок без отбора, только позиционно"},
+  {n:"Борьба в воздухе",aim:"Приземление при контакте с соперником",area:"Штрафная площадь",pl:"игрок, соперник, подающий",time:"2 × 6 подач, отдых 90 с",cue:"Толчок двумя ногами, приземление на две",up:"Соперник прыгает в полную силу",down:"Соперник стоит пассивно"},
   {n:"Игра 8 на 8",aim:"Матчевая нагрузка небольшими порциями",area:"Половина поля",pl:"16 игроков",time:"2 × 8 мин, затем 2 × 12, затем 3 × 12",cue:"Следить за качеством бега в конце отрезка",up:"Больше игрового времени по лестнице минутажа",down:"Короче отрезки, длиннее отдых"}
  ],
  p8:[
   {n:"Профилактическая разминка FIFA 11+",aim:"Снизить риск новой травмы колена",area:"Любая",pl:"Вся команда",time:"15–20 мин перед каждой тренировкой",cue:"Колено над стопой в приседах и прыжках",up:"Усложненные уровни упражнений",down:"Базовый уровень"},
-  {n:"Неделя с матчем",aim:"Выходить на игру свежим",area:"—",pl:"Артем и тренер",time:"День после игры: восстановление. За 4 дня: сила. За 3: объем. За 2: скорость. Накануне: активация",cue:"Отек или боль после игры — легкая неделя",up:"—",down:"Убрать день объема"},
-  {n:"Подкат",aim:"Вернуть последний элемент игры",area:"Мягкий газон",pl:"Артем и партнер с мячом",time:"2 × 5 повторов",cue:"Скольжение на бедре, опорная нога расслаблена",up:"Подкат с соперником в движении",down:"С места, в медленный мяч"}
+  {n:"Неделя с матчем",aim:"Выходить на игру свежим",area:"—",pl:"игрок и тренер",time:"День после игры: восстановление. За 4 дня: сила. За 3: объем. За 2: скорость. Накануне: активация",cue:"Отек или боль после игры — легкая неделя",up:"—",down:"Убрать день объема"},
+  {n:"Подкат",aim:"Вернуть последний элемент игры",area:"Мягкий газон",pl:"игрок и партнер с мячом",time:"2 × 5 повторов",cue:"Скольжение на бедре, опорная нога расслаблена",up:"Подкат с соперником в движении",down:"С места, в медленный мяч"}
  ]
 };
 function renderBall(id){
@@ -644,7 +1023,7 @@ function renderTests(){
   h+=TESTS.map(t=>'<tr><td>'+esc(t.n)+'</td><td>'+esc(t.w)+'</td><td>'+esc(t.t)+'</td></tr>').join("");
   h+='</tbody></table></div></div>';
   h+=renderLsi();
-  h+='<div class="card"><h2>Допуск к играм</h2><p class="muted">Все пункты выполнены одновременно, и только потом разговор о матчах.</p>'+checks("rehab.rts",RTS)+'</div>';
+  h+='<div class="card"><h2>Допуск к играм</h2><p class="muted">Все пункты выполнены одновременно, и только потом разговор о матчах.</p>'+checks("rehab.rts2",RTS)+'</div>';
   return h;
 }
 
@@ -681,7 +1060,7 @@ const ROLE_OPEN=[
  "Какую схему играет клуб: три или четыре защитника, высокий прессинг или низкий блок?"
 ];
 function renderRole(){
-  let h='<div class="card"><h2>Роль защитника после ревизии ПКС</h2><p>Правое колено, третья лига, возвращение не раньше 12 месяцев. Таблица построена на общем профиле защитника: позицию, ведущую ногу и схему клуба нужно уточнить (внизу). Этапы соответствуют вкладке «Все этапы».</p></div>';
+  let h='<div class="card"><h2>Роль защитника после ревизии ПКС</h2><p>Возвращение не раньше 12 месяцев. Таблица построена на общем профиле защитника: позицию, ведущую ногу и схему клуба нужно уточнить (внизу). Этапы соответствуют вкладке «Все этапы».</p></div>';
   h+='<div class="card"><h2>Игровые действия по нагрузке на колено</h2><div class="tablewrap"><table><thead><tr><th>Действие</th><th>Нагрузка на колено</th><th>Когда вводить</th><th>Как вводим</th></tr></thead><tbody>'+
     ROLE_ROWS.map(r=>'<tr><td>'+r.map(esc).join('</td><td>')+'</td></tr>').join("")+'</tbody></table></div></div>';
   h+='<div class="grid2"><div class="card"><h2>Правила ввода</h2><ol>'+ROLE_RULES.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div>';
@@ -695,8 +1074,8 @@ function renderRole(){
 function renderLog(){
   const log=store.get("rehab.log",[]).slice().sort((a,b)=>a.date<b.date?-1:1);
   let h='<div class="card"><h2>Новая запись</h2><form class="f" id="logform">'+
-   '<label>Дата<input type="date" id="l-date" value="'+isoOf(today0())+'" required></label>'+
-   '<label>Боль, 0–10<input type="number" id="l-pain" min="0" max="10" step="1"></label>'+
+   '<label>Дата<input type="date" id="l-date" value="'+isoOf(today0())+'" max="'+isoOf(today0())+'" required></label>'+
+   '<label>Боль в покое, 0–10<input type="number" id="l-pain" min="0" max="10" step="1"></label>'+
    '<label>Разгибание, ° (дефицит от 0)<input type="number" id="l-ext" min="-20" max="30" step="1"></label>'+
    '<label>Сгибание, °<input type="number" id="l-flex" min="0" max="160" step="1"></label>'+
    '<label>Окружность колена, см<input type="number" id="l-circ" min="20" max="80" step="0.1"></label>'+
@@ -705,14 +1084,119 @@ function renderLog(){
    '<label>Окружность здорового колена, см<input type="number" id="l-hcirc" min="20" max="80" step="0.1"></label>'+
    '<label class="wide">Заметка<textarea id="l-note" rows="2" placeholder="Как прошла тренировка, что беспокоит"></textarea></label>'+
    '<div class="wide row"><button class="btn" type="submit">Сохранить запись</button><button class="btn ghost" type="button" id="copylog">Скопировать дневник</button><button class="btn ghost" type="button" data-report="1">Сводка для врача</button><span class="muted" id="copied" role="status"></span></div>'+
-   '</form><p class="muted" style="font-size:.85rem;margin-top:10px">Здоровую ногу достаточно мерить раз в неделю: с ней сравниваем объем и отек. Активно значит Артем сгибает сам, пассивно помогает рука или реабилитолог. Всегда мерьте одним способом, иначе цифры не сравнить.</p></div>';
-  h+='<div class="card"><h2>Сгибание колена</h2>'+chart(log)+'</div>';
+   '</form><p class="muted" style="font-size:.85rem;margin-top:10px">Окружность обоих коленей измеряйте в один день на одном уровне. Активно значит игрок сгибает сам, пассивно помогает рука или реабилитолог. Всегда мерьте одним способом, иначе цифры не сравнить.</p></div>';
+  h+='<div class="grid2"><div class="card"><h2>Сгибание колена</h2>'+chart(log)+'</div>'+
+    '<div class="card"><h2>Симметрия силы</h2>'+strengthChart()+'</div></div>';
   h+='<div class="card"><h2>Записи</h2>';
   if(!log.length) h+='<p class="muted">Записей пока нет. Первая запись нужна до операции: это точка отсчета.</p>';
   else h+='<div class="tablewrap"><table><thead><tr><th>Дата</th><th class="num">Боль</th><th class="num">Разг. °</th><th class="num">Сгиб. °</th><th class="num">До здоровой, °</th><th class="num">Колено, см</th><th class="num">Отек, см</th><th>Заметка</th><th></th></tr></thead><tbody>'+
     log.slice().reverse().map(r=>'<tr><td>'+fmt(parseDate(r.date))+'</td><td class="num">'+nv(r.pain)+'</td><td class="num">'+nv(r.ext)+'</td><td class="num">'+nv(r.flex)+(r.mode?' <span class="muted">'+esc(r.mode)+'</span>':'')+'</td><td class="num">'+diffv(r.hflex,r.flex)+'</td><td class="num">'+nv(r.circ)+'</td><td class="num">'+diffv(r.circ,r.hcirc,1)+'</td><td>'+esc(r.note||"")+'</td><td><button class="btn ghost" data-del="'+r.id+'" aria-label="Удалить запись '+fmt(parseDate(r.date))+'">×</button></td></tr>').join("")+'</tbody></table></div>';
-  return h+'</div>';
+  return visitCalendar()+h+'</div>';
 }
+
+function strengthChart(){
+  const rows=store.get("rehab.lsi",[]).filter(r=>["quad","ham"].includes(r.test)&&
+    r.date<=isoOf(today0())&&Number(r.o)>0&&Number(r.h)>0&&Number.isFinite(lsiResult(r).val))
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  if(!rows.length)return '<p class="muted">Добавьте результаты измерения силы во вкладке «Тесты и допуск». Здесь появится график по датам.</p>';
+  const first=rows[0].date,last=rows[rows.length-1].date,start=parseDate(first).getTime();
+  const span=parseDate(last)-start;
+  const max=rows.reduce((m,r)=>Math.max(m,Math.ceil(lsiResult(r).val/10)*10),100);
+  const x=r=>span?42+296*(parseDate(r.date)-start)/span:190;
+  const y=v=>154-136*v/max;
+  let graph='',legend='';
+  for(const v of [0,max/2,max]){
+    graph+='<line class="grid" x1="42" x2="338" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="0" y="'+(y(v)+4)+'">'+v+'%</text>';
+  }
+  for(const [id,label,mark,color] of [["quad","Квадрицепс","●","var(--accent)"],["ham","Задняя поверхность бедра","◆","var(--ink)"]]){
+    const points=rows.filter(r=>r.test===id);
+    const latest=points[points.length-1];
+    legend+='<p style="font-size:.875rem"><b style="color:'+color+'">'+mark+' '+label+'</b> · '+
+      (latest?esc(lsiResult(latest).txt)+' · '+fmt(parseDate(latest.date)):'нет данных')+'</p>';
+    if(!latest)continue;
+    graph+='<polyline stroke="'+color+'" stroke-width="2" fill="none" '+(id==="ham"?'stroke-dasharray="5 3"':'')+
+      ' points="'+points.map(r=>x(r)+','+y(lsiResult(r).val)).join(" ")+'"/>';
+    for(const r of points){
+      graph+='<g transform="translate('+x(r)+' '+y(lsiResult(r).val)+')" fill="'+color+'"><title>'+label+' · '+fmt(parseDate(r.date))+' · '+esc(lsiResult(r).txt)+'</title>'+
+        (id==="quad"?'<circle r="4"/>':'<path d="M0 -4 L4 0 L0 4 L-4 0 Z"/>')+'</g>';
+    }
+  }
+  graph+='<text x="42" y="176">'+fmt(parseDate(first))+'</text>';
+  if(last!==first)graph+='<text x="338" y="176" text-anchor="end">'+fmt(parseDate(last))+'</text>';
+  return '<svg class="chart" viewBox="0 0 350 188" role="img" aria-label="Сила оперированной ноги в процентах от здоровой">'+graph+'</svg>'+legend;
+}
+
+let visitDay=today0();
+function visitCalendar(){
+  return '<div class="card"><h2>Тренировки и приёмы</h2><div id="visit-panel">'+visitPanel()+'</div>'+
+    '<form class="f" id="visit-form"><label>Дата приёма<input name="day" type="date" value="'+isoOf(visitDay)+'" required></label>'+
+    '<label>Время<input name="time" type="time" required></label>'+
+    '<label>Название<input name="title" placeholder="Например, осмотр хирурга" maxlength="100" required></label>'+
+    '<div class="wide row"><button class="btn" type="submit">Добавить приём</button><span class="muted" role="status" id="visit-status"></span></div></form></div>';
+}
+function visitPanel(){
+  const selected=isoOf(visitDay),today=isoOf(today0()),month=visitDay.getMonth(),year=visitDay.getFullYear();
+  const start=new Date(year,month,1),size=new Date(year,month+1,0).getDate();
+  const visits=store.get("rehab.visits",[]),dates=new Set(visits.map(v=>v.day));
+  const done=store.get("rehab.done",{}),mornings=store.get("rehab.morning",{});
+  let h='<div class="row" style="justify-content:space-between;margin-bottom:12px">'+
+    '<button type="button" class="btn ghost" aria-label="Предыдущий месяц" data-month-step="-1">‹</button>'+
+    '<b style="text-transform:capitalize">'+start.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})+'</b>'+
+    '<button type="button" class="btn ghost" aria-label="Следующий месяц" data-month-step="1">›</button></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center">'+
+    ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(d=>'<span class="muted">'+d+'</span>').join("");
+  for(let i=1;i<=size;i++){
+    const date=new Date(year,month,i),day=isoOf(date),active=selected===day;
+    const markers=(dates.has(day)?'●':'')+(done[day]?'✓':'')+(mornings[day]?'○':'');
+    const title=[fmt(date),dayLabel(date),dates.has(day)?'Приём':'',done[day]?'Тренировка выполнена':'',mornings[day]?'Есть утренняя запись':''].filter(Boolean).join(" · ");
+    h+='<button type="button" class="btn" data-visit-day="'+day+'" aria-pressed="'+active+'" title="'+esc(title)+'" aria-label="'+esc(title)+'" '+
+      'style="padding:4px 0;min-width:0;line-height:1.2;'+(i===1?'grid-column:'+((start.getDay()+6)%7+1)+';':'')+
+      (day===today?'box-shadow:inset 0 0 0 2px var(--accent);':'')+(!active?'background:var(--bg);color:var(--ink)':'')+'">'+i+
+      '<span style="display:block;font-size:.7rem;line-height:14px;height:14px;letter-spacing:-.3px">'+markers+'</span></button>';
+  }
+  h+='</div><div class="row" style="margin:10px 0"><span class="muted" style="font-size:.85rem">● Приём　✓ Выполнено　○ Утренний опрос</span>'+
+    '<button type="button" class="btn ghost" data-visit-day="'+today+'">Сегодня</button></div>'+
+    '<h3>'+fmt(visitDay)+'</h3><p>'+esc(dayLabel(visitDay))+(done[selected]?' · Тренировка выполнена':'')+'</p>';
+  const m=mornings[selected];
+  if(m)h+='<p class="muted">Утром · боль '+esc(m.pain)+'/10 · отёк '+({no:"отсутствует",same:"без изменений",more:"увеличился"}[m.swelling]||"не указан")+(m.worse?' · самочувствие хуже':'')+'</p>';
+  const dayVisits=visits.filter(v=>v.day===selected).sort((a,b)=>a.time.localeCompare(b.time));
+  if(!dayVisits.length)h+='<p class="muted">На этот день приёмов нет.</p>';
+  for(const v of dayVisits)h+='<div class="row" style="margin-bottom:10px"><span style="overflow-wrap:anywhere"><b>'+esc(v.time)+'</b> · '+esc(v.title)+'</span>'+
+    '<button class="btn ghost" type="button" data-visit-cancel="'+esc(v.id)+'">Отменить приём</button></div>';
+  return h;
+}
+function refreshVisits(message=""){
+  document.getElementById("visit-panel").innerHTML=visitPanel();
+  document.getElementById("visit-form").elements.day.value=isoOf(visitDay);
+  document.getElementById("visit-status").textContent=message;
+}
+document.addEventListener("click",e=>{
+  const btn=e.target.closest("#visit-panel button");
+  if(!btn)return;
+  const {visitDay:day,monthStep,visitCancel}=btn.dataset;
+  if(visitCancel){
+    const visits=store.get("rehab.visits",[]),v=visits.find(v=>v.id===visitCancel);
+    if(!v||!confirm("Убрать приём из календаря? "+fmt(parseDate(v.day))+" · "+v.time+" · "+v.title))return;
+    store.set("rehab.visits",visits.filter(v=>v.id!==visitCancel));
+    refreshVisits("Приём убран из календаря");
+    return;
+  }
+  if(day)visitDay=parseDate(day);
+  if(monthStep)visitDay=new Date(visitDay.getFullYear(),visitDay.getMonth()+Number(monthStep),1);
+  refreshVisits();
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="visit-form")return;
+  e.preventDefault();
+  const f=e.target.elements,day=f.day.value,time=f.time.value,title=f.title.value.trim();
+  if(!title){f.title.focus();document.getElementById("visit-status").textContent="Введите название приёма";return}
+  const visits=store.get("rehab.visits",[]);
+  visits.push({id:String(Date.now()),day,time,title});
+  store.set("rehab.visits",visits);
+  visitDay=parseDate(day);
+  f.time.value="";f.title.value="";
+  refreshVisits("Приём добавлен в календарь");
+});
 function has(v){return v!==null&&v!==undefined&&v!==""&&!isNaN(Number(v))}
 function diffv(a,b,dec){if(!has(a)||!has(b))return "—";const d=Number(a)-Number(b);return (d>0?"+":"")+(dec?d.toFixed(1):Math.round(d))}
 function nv(v){return (v===null||v===undefined||v==="")?"—":esc(v)}
@@ -739,7 +1223,7 @@ function chart(log){
 function opt(v,cur,label){return '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+label+'</option>'}
 function renderDecisions(){
   const ds=store.get("rehab.decisions",[]).slice().sort((a,b)=>a.date<b.date?1:-1);
-  let h='<div class="card"><h2>Решения хирурга</h2><p class="muted">Записывайте дату и решение при каждом переходе: допуск на нагрузку, велотренажер, бег, прыжки, контакт.</p>'+
+  let h='<div class="card"><h2>Решения хирурга</h2><p class="muted">После новой записи заново выберите разрешённые упражнения. Если изменились ограничения, обновите и данные об операции выше.</p>'+
    '<form class="f" id="decform"><label>Дата<input type="date" id="d-date" value="'+isoOf(today0())+'" required></label>'+
    '<label class="wide">Решение<input type="text" id="d-text" required placeholder="Например: разрешена полная нагрузка, брейс снят"></label>'+
    '<div class="wide row"><button class="btn" type="submit">Добавить</button></div></form>';
@@ -747,7 +1231,7 @@ function renderDecisions(){
   return h+'</div>';
 }
 function renderInfo(){
-  return '<div class="card"><h2>Данные об операции</h2><p class="muted">Заполните после 15 декабря. Если операцию перенесут, поменяйте дату: все сроки пересчитаются.</p>'+
+  return '<div class="card"><h2>Данные об операции</h2><p class="muted">Укажите фактические данные из выписки. Если изменить дату или медицинские ограничения, потребуется заново подтвердить этапы и план.</p>'+
   '<form class="f" id="infoform">'+
   '<label>Дата операции<input type="date" id="i-date" value="'+esc(info.date)+'" required></label>'+
   '<label>Хирург<input type="text" id="i-surgeon" value="'+esc(info.surgeon)+'"></label>'+
@@ -781,7 +1265,7 @@ const REDUCED=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").ma
   let s="";for(let i=0;i<14;i++)s+='<rect x="4" y="'+(4+i*74.43).toFixed(1)+'" width="672" height="74.43" fill="'+(i%2?"#11321f":"#0e2a1b")+'"/>';
   document.getElementById("stripes").innerHTML=s;
 })();
-function progressOf(day){return Math.max(0,Math.min(1,day/365))}
+function progressOf(day){return PHASES.indexOf(phaseFor(day))/(PHASES.length-1)}
 function renderHero(){
   const day=dayIndex(),p=phaseFor(day),s=parseDate(info.date);
   const y=940-progressOf(day)*830;
@@ -800,14 +1284,10 @@ let activeStep=0;
 const SCREENS=[
  function(){
   const day=dayIndex(),p=phaseFor(day);
-  const st=store.get("rehab.daily."+isoOf(today0())+"."+p.id,{});
-  const done=p.daily.filter((x,i)=>st[i]).length;
-  return '<div class="ps-k">'+(day<0?"До операции":"После операции")+'</div>'+
-   '<div class="ps-big">'+(day<0?(-day)+" "+plural(-day,"день","дня","дней"):"День "+(day+1))+'</div>'+
-   '<div class="ps-sub">'+esc(p.name)+'</div>'+
-   '<div class="ps-k" style="margin-bottom:6px">Сегодня · '+done+' из '+p.daily.length+'</div>'+
-   '<div class="ps-bar"><i style="width:'+Math.round(done/p.daily.length*100)+'%"></i></div>'+
-   p.daily.slice(0,6).map((x,i)=>'<div class="ps-task'+(st[i]?' done':'')+'"><i class="ps-box"></i><span>'+esc(x)+'</span></div>').join("");
+  const items=currentItems(p),done=store.get("rehab.done",{})[isoOf(today0())];
+  return '<div class="ps-k">'+fmt(today0())+'</div><div class="ps-big">'+esc(dayLabel(today0()))+'</div>'+
+   '<div class="ps-sub">'+esc(p.name)+'</div><div class="ps-k">'+(done?"Занятие завершено":pauseReason()?"Проверка самочувствия":items.length?"Упражнения":"Нет занятия")+'</div>'+
+   items.slice(0,5).map(x=>'<div class="ps-task">'+esc(x.name)+'</div>').join("");
  },
  function(){
   const cur=PHASES.indexOf(phaseFor(dayIndex()));
@@ -841,19 +1321,19 @@ const SCREENS=[
    (sample?'<div class="ps-card opt" style="margin-top:10px"><b>Запись дня</b>Боль 2 из 10 · отек без изменений</div>':'');
  },
  function(){
-  const L=latestLsi(),real=["quad","ham","single","triple","cross","timed"].filter(id=>L[id]).map(id=>[{quad:"Квадрицепс",ham:"Задняя поверхность бедра",single:"Прыжок на дальность",triple:"Тройной прыжок",cross:"Прыжок с перекрестом",timed:"Прыжки на 6 м"}[id],Math.round(lsiResult(L[id]).val)]);
+  const L=latestLsi(),real=["quad","ham","single","triple","cross","timed"].filter(id=>L[id]).map(id=>[{quad:"Квадрицепс",ham:"Задняя поверхность бедра",single:"Прыжок на дальность",triple:"Тройной прыжок",cross:"Прыжок с перекрестом",timed:"Прыжки на 6 м"}[id],Math.floor(lsiResult(L[id]).val)]);
   const sample=!real.length;
   const rows=sample?[["Квадрицепс",74],["Задняя поверхность бедра",86],["Прыжок на дальность",91],["Тройной прыжок",88]]:real.slice(0,4);
   const low=rows.filter(r=>r[1]<90).length;
-  return (sample?'<span class="ps-tag">Пример</span>':'')+'<div class="ps-k">Симметрия ног</div><div class="ps-big">'+(low?low+" из "+rows.length:"Все в норме")+'</div><div class="ps-sub">'+(low?"ниже порога 90%":"90% и выше")+'</div>'+
+  return (sample?'<span class="ps-tag">Пример</span>':'')+'<div class="ps-k">Симметрия ног</div><div class="ps-big">'+(low?low+" из "+rows.length:"От 90%")+'</div><div class="ps-sub">'+(low?"ниже порога 90%":"по показанным тестам")+'</div>'+
    rows.map(r=>'<div class="ps-lsi"><div><span>'+esc(r[0])+'</span><b>'+r[1]+'%</b></div><div class="t"><i class="'+(r[1]<90?"low":"")+'" style="width:'+Math.min(100,r[1])+'%"></i><u></u></div></div>').join("")+
-   '<div class="ps-card opt" style="margin-top:12px"><b>К игре</b>Все показатели на 90% и выше от здоровой ноги</div>';
+   '<div class="ps-card opt" style="margin-top:12px"><b>Последние 42 дня</b>Допуск к игре даёт врач после очной оценки</div>';
  },
  function(){
   const ds=store.get("rehab.decisions",[]).slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,4);
-  const sample=!ds.length;
-  const list=sample?[{date:"2026-12-29",text:"Швы сняты, можно в бассейн"},{date:"2027-01-12",text:"Полная нагрузка, брейс снят"},{date:"2027-01-26",text:"Разрешен велотренажер с сопротивлением"}]:ds;
-  return (sample?'<span class="ps-tag">Пример</span>':'')+'<div class="ps-k">Решения хирурга</div><div class="ps-big">'+list.length+' '+plural(list.length,"запись","записи","записей")+'</div><div class="ps-sub">Свежие сверху</div>'+
+  if(!ds.length)return '<div class="ps-k">Решения хирурга</div><div class="ps-big">Нет записей</div><p>Запишите назначения в разделе «Об операции».</p>';
+  const list=ds;
+  return '<div class="ps-k">Решения хирурга</div><div class="ps-big">'+list.length+' '+plural(list.length,"запись","записи","записей")+'</div><div class="ps-sub">Свежие сверху</div>'+
    list.map(r=>'<div class="ps-card"><b>'+fmt(parseDate(r.date))+'</b>'+esc(r.text)+'</div>').join("");
  }
 ];
@@ -879,7 +1359,9 @@ function renderPhone(i){
 })();
 
 /* ---------- отрисовка ---------- */
+let renderedDate="";
 function render(){
+  renderedDate=isoOf(today0());
   renderSummary();
   renderHero();
   renderPhone(activeStep);
@@ -888,6 +1370,11 @@ function render(){
   v.setAttribute("role","tabpanel");v.setAttribute("aria-labelledby","t-"+tab);
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab?"true":"false"));
 }
+function checkDate(){
+  if(tab==="today"&&renderedDate!==isoOf(today0()))render();
+}
+document.addEventListener("visibilitychange",checkDate);
+setInterval(checkDate,30000);
 function setTab(t){tab=t;try{history.replaceState(null,"","#"+t)}catch(e){}render()}
 
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)setTab(b.dataset.tab)});
@@ -905,9 +1392,19 @@ document.getElementById("view").addEventListener("click",e=>{
   const dl=e.target.closest("[data-dell]");
   if(dl){store.set("rehab.lsi",store.get("rehab.lsi",[]).filter(r=>String(r.id)!==dl.dataset.dell));render();return}
   const rp=e.target.closest("[data-report]");
-  if(rp&&TG){try{TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(location.origin+location.pathname)+"&text="+encodeURIComponent(doctorReport()))}catch(err){}return}
-  if(rp){const out=document.getElementById("copied")||document.getElementById("copied2");
-    try{navigator.clipboard.writeText(doctorReport()).then(()=>{if(out)out.textContent="Сводка скопирована"},()=>{if(out)out.textContent="Не удалось скопировать"})}catch(err){if(out)out.textContent="Не удалось скопировать"}
+
+  if(rp){
+    const text=doctorReport(),dialog=document.createElement("dialog");
+    dialog.className="card";
+    dialog.style.cssText="margin:auto;width:min(92vw,640px);color:var(--ink)";
+    dialog.innerHTML='<h2>Сводка для врача</h2><textarea readonly aria-label="Текст сводки" style="width:100%;height:48vh;font:inherit;background:var(--bg);color:var(--ink);padding:10px"></textarea><div class="row"><button class="btn">Скопировать</button><button class="btn ghost">Закрыть</button><span role="status"></span></div>';
+    document.body.append(dialog);
+    const field=dialog.querySelector("textarea"),[copy,close]=dialog.querySelectorAll("button");
+    field.value=text;
+    copy.onclick=async()=>{const result=dialog.querySelector("span");try{await navigator.clipboard.writeText(text);result.textContent="Скопировано"}catch{field.focus();field.select();result.textContent="Скопируйте выделенный текст"}};
+    close.onclick=()=>dialog.close();
+    dialog.onclose=()=>dialog.remove();
+    dialog.showModal();
     return}
   const d=e.target.closest("[data-del]");
   if(d){store.set("rehab.log",store.get("rehab.log",[]).filter(r=>String(r.id)!==d.dataset.del));render();return}
@@ -928,26 +1425,32 @@ document.getElementById("view").addEventListener("submit",e=>{
   }
   if(e.target.id==="lsiform"){
     const t=document.getElementById("s-test").value,hv=document.getElementById("s-h").value,ov=document.getElementById("s-o").value,er=document.getElementById("s-err");
-    const kind=LSI_BY[t].k;
-    if(!has(ov)||Number(ov)<=0){er.textContent="Введите результат оперированной ноги или балл";return}
-    if(kind!=="score"&&(!has(hv)||Number(hv)<=0)){er.textContent="Введите результат здоровой ноги";return}
-    if(kind==="score"&&Number(ov)>100){er.textContent="Балл ACL-RSI от 0 до 100";return}
-    const all=store.get("rehab.lsi",[]);all.push({id:Date.now(),test:t,date:document.getElementById("s-date").value,h:kind==="score"?"":hv,o:ov});
+    if(!LSI_BY[t]) return;
+    if(!has(ov)||Number(ov)<=0){er.textContent="Введите результат оперированной ноги";return}
+    if(!has(hv)||Number(hv)<=0){er.textContent="Введите результат здоровой ноги";return}
+    const all=store.get("rehab.lsi",[]);all.push({id:Date.now(),test:t,date:document.getElementById("s-date").value,h:hv,o:ov});
     store.set("rehab.lsi",all);render();return;
   }
   if(e.target.id==="decform"){
     const ds=store.get("rehab.decisions",[]);
     ds.push({id:Date.now(),date:document.getElementById("d-date").value,text:document.getElementById("d-text").value});
-    store.set("rehab.decisions",ds);render();
+    store.set("rehab.decisions",ds);resetSessionPlan();render();
   }
   if(e.target.id==="infoform"){
     const g=id=>document.getElementById(id).value;
+    const previous=clinicalKey();
     info={date:g("i-date")||DEFAULT_INFO.date,surgeon:g("i-surgeon"),graft:g("i-graft"),meniscus:g("i-men"),weight:g("i-weight"),brace:g("i-brace"),comorb:g("i-comorb"),smoke:g("i-smoke"),intraop:g("i-intraop"),activity:g("i-activity"),protocol:g("i-protocol")};
+    if(previous!==clinicalKey()){
+      resetSessionPlan();
+      store.set("rehab.active",null);
+      PHASES.forEach(p=>store.set(gateKey(p),{}));
+      store.set("rehab.rts2",{});
+    }
     store.set("rehab.info",info);render();
     const s=document.getElementById("saved");if(s)s.textContent="Сохранено";
   }
 });
-window.addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==tab){tab=t;render()}});
+window.addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==tab){tab=t;render();document.getElementById("view").scrollIntoView()}});
 
 /* ---------- приложение: PWA и Telegram ---------- */
 var TG=null,CLOUD=null;
@@ -998,7 +1501,21 @@ if(/tgWebApp/.test(location.hash+location.search)){
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname)){
   window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
-render();
+const firstDate=document.getElementById("first-date");
+if(!store.get("rehab.info",{}).date){
+ firstDate.addEventListener("cancel",e=>e.preventDefault());
+ firstDate.showModal();
+ document.getElementById("start-date").addEventListener("submit",e=>{
+  e.preventDefault();
+  info.date=document.getElementById("first-day").value;
+  try{localStorage.setItem("rehab.info",JSON.stringify(info))}catch{
+   document.getElementById("date-error").textContent="Разрешите хранение данных сайта в браузере.";
+   return;
+  }
+  firstDate.close();
+  render();
+ });
+}else render();
 </script>
 </body>
 </html>
