@@ -210,6 +210,17 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
   .phone-screen .opt{display:none}
 }
 #view{scroll-margin-top:76px;overflow-wrap:anywhere}
+.council-entry{display:grid;grid-template-columns:44px minmax(0,1fr) 24px;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:14px 18px;border:1px solid #399c69;border-radius:12px;background:linear-gradient(115deg,#abf5c2 0%,#6fe2a1 78%,#55d88e 78%,#55d88e 80%,#6fe2a1 80%);color:#082c20;text-align:left;font:inherit;cursor:pointer}
+.council-entry:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.council-entry:hover{border-color:#134d36;box-shadow:0 3px 12px rgba(8,44,32,.14)}
+.council-entry .council-mark{width:100%;aspect-ratio:1;border-radius:50%;background:#0b422e;color:#a6fbc6;padding:6px}
+.council-entry strong{display:block;font:600 1.28rem/1.26 var(--font-display)}
+.council-entry small{display:block;font-size:.9rem;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+@media(max-width:420px){
+  .council-entry{grid-template-columns:34px minmax(0,1fr) 20px;gap:8px;padding:12px 10px}
+  .council-entry strong{font-size:1.08rem}
+  .hero .hero-link{padding-inline:13px}
+}
 @media(max-width:820px){
  nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
  nav.tabs button{font-size:.875rem;line-height:1.2;white-space:normal;padding:7px 3px;min-height:44px}
@@ -238,6 +249,37 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
 #view a.btn{display:inline-block;text-decoration:none}
 #view a:not(.btn){color:var(--accent);text-underline-offset:3px}
 #workout-clock{font:600 2rem var(--font-display);font-variant-numeric:tabular-nums}
+/* Отдельный экран комитета */
+.council{overflow-wrap:anywhere;line-height:1.5}
+.council .btn{min-height:44px;text-decoration:none;text-align:center;max-width:100%}
+.council a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.council .c-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.council .c-head h2{flex:1 1 270px;margin:0;font-size:clamp(1.55rem,4vw,2rem);line-height:1.2}
+.council .c-head::after{content:"";width:64px;height:40px;border:2px solid currentColor;border-radius:4px;color:var(--accent);background:linear-gradient(to right,transparent calc(50% - 1px),currentColor calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),radial-gradient(circle,transparent 7px,currentColor 7px 9px,transparent 9px)}
+.council .c-run{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-top:12px}
+.council .c-run p{flex:1 1 250px;font-size:.92rem;margin:0}
+.council .c-switch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.council .c-switch button{flex:1 1 auto}
+.council .c-result{padding:18px;border-left:5px solid var(--accent);background:var(--accent-soft);border-radius:8px;margin-bottom:12px}
+.council .c-result.urgent{border-color:var(--crit);background:var(--crit-soft)}
+.council .c-result h3{color:var(--accent);font-size:1.4rem;margin:6px 0}
+.council .urgent h3{color:var(--crit)}
+.council .c-date{font-size:.92rem;font-variant-numeric:tabular-nums}
+.council .c-result p{font-weight:600;font-size:1.08rem;white-space:pre-line}
+.council .c-numbers,.council .c-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.council .c-numbers dd{margin:4px 0 0;font:500 1.65rem/1.2 var(--font-display);font-variant-numeric:tabular-nums}
+.council .c-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+.council .c-panel li{margin:0}
+.council .c-panel h3{display:flex;align-items:baseline;gap:10px;line-height:1.3}
+.council .c-panel h3 span{color:var(--accent);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.council .c-panel p{white-space:pre-line;margin:0}
+@media(max-width:640px){
+  .council .c-head::after{display:none}
+  .council .c-numbers,.council .c-panel{grid-template-columns:1fr}
+  .council .c-numbers .tile{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px}
+  .council .c-numbers dd{margin:0;font-size:1.3rem;text-align:right}
+  .council .c-run button{width:100%}
+}
 </style>
 </head>
 <body>
@@ -275,6 +317,7 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
       <div class="hero-stats" id="heroStats"></div>
       <div class="row">
         <button class="hero-cta" type="button" id="toProgram">Открыть программу</button>
+        <button class="hero-link" type="button" data-council="open">Комитет</button>
         <button class="hero-link" type="button" id="toStory">Как это работает</button>
       </div>
     </div>
@@ -528,7 +571,7 @@ const RED=[
 
 /* ---------- состояние UI ---------- */
 let tab=(location.hash||"#today").slice(1);
-const TABS=["today","phases","tests","role","log","info"];
+const TABS=["today","phases","tests","role","log","info","committee"];
 if(!TABS.includes(tab)) tab="today";
 
 /* ---------- сводка ---------- */
@@ -816,6 +859,146 @@ document.addEventListener("submit",e=>{
  }else return;
  render();document.getElementById("view").scrollIntoView({block:"start"});
 });
+/* Локальный комитет. Отчёт не изменяет план, допуски и дневник. */
+function councilReport(end){
+ const {start,end:to,days,previous,tests}=committeeData(end);
+ const date=d=>fmt(parseDate(d));
+ const avg=arr=>arr.reduce((sum,n)=>sum+n,0)/arr.length;
+ const round=n=>Number(n.toFixed(1)).toLocaleString("ru-RU");
+ const morning=days.filter(d=>d.morning);
+ const last=days[days.length-1];
+ const before=to<info.date;
+ const peak=d=>Math.max(d.morning?.pain??-1,d.pain??-1);
+ const dailyPain=rows=>rows.map(peak).filter(v=>v>=0);
+ const pain=dailyPain(days),oldPain=dailyPain(previous);
+ const reaction=days.filter(d=>d.morning?.worse||d.morning?.swelling==="more");
+ const severe=days.some(d=>d.pain===10||d.morning?.pain===10);
+ const withPain=days.filter(d=>d.pain!==null||d.morning);
+ const latest=withPain[withPain.length-1],prev=withPain[withPain.length-2];
+ const rise=!!(latest&&((latest.morning&&latest.pain!==null&&latest.pain>latest.morning.pain)||
+   (prev&&peak(latest)>peak(prev))));
+ const completed=rows=>rows.filter(d=>d.done).length;
+ const active=completed(days);
+ const flex=days.filter(d=>d.flex!==null),f=flex[flex.length-1];
+ const ext=days.filter(d=>d.ext!==null).pop();
+ const same=f?.mode?flex.filter(d=>d.mode===f.mode):[];
+ const loss=same.length>1&&same[0].flex>f.flex;
+ const missing=days.length-morning.length;
+ const any=pain.length||active||f||ext||tests.length;
+ const strength=tests.filter(t=>["quad","ham"].includes(t.id));
+ const hops=tests.filter(t=>["single","triple","cross","timed"].includes(t.id));
+ const alert=!!(reaction.length||severe||rise||loss);
+ let trauma=pain.length?"Максимум боли за период — "+Math.max(...pain)+" из 10. Из двух оценок за день учитывается более высокая.":"Нет числовых записей боли.";
+ if(pain.length>=2&&oldPain.length>=2)trauma+=" Средняя по дням с записями за предыдущий период — "+round(avg(oldPain))+", за этот — "+round(avg(pain))+".";
+ if(severe)trauma+=" Есть отметка 10 из 10. Если боль сейчас сильная, нужна срочная медицинская оценка.";
+ else if(rise)trauma+=" Отмечен рост боли. Уточните причину со специалистом.";
+ let rehab=reaction.length?"Ухудшение или рост отёка отмечены "+reaction.map(d=>date(d.date)).join(", ")+". Обсудите реакцию с лечащим специалистом.":morning.length?"В заполненных анкетах не отмечено ухудшения или нарастания отёка.":"Утренних отметок нет. Запишите боль, отёк и реакцию на прошлую нагрузку.";
+ if(morning.length&&missing)rehab+=" Дней без утренней проверки — "+missing+".";
+ const unchanged=morning.filter(d=>d.morning.swelling==="same").length;
+ if(unchanged)rehab+=" Отёк без роста отмечен в "+unchanged+" из "+morning.length+" анкет.";
+ let physio=f?"Последнее сгибание "+f.flex+"° ("+date(f.date)+").":"Нет измерений сгибания.";
+ if(same.length>1)physio="Сгибание "+(f.mode==="а"?"активно":"с помощью")+" — с "+same[0].flex+"° до "+f.flex+"° при одном способе измерения.";
+ else if(flex.length>1)physio+=" Замеры разными способами не сравниваю.";
+ physio+=ext?" Разгибание относительно 0° — "+ext.ext+"° ("+date(ext.date)+").":" Нет замера разгибания.";
+ const nextChecks=days.filter((d,i)=>d.done&&days[i+1]?.morning).length;
+ let coach=active?"Отмечено дней с тренировкой — "+active+". Утренних проверок после этих дней в отчёте — "+nextChecks+".":"Нет отметок о завершённых занятиях. Это не означает, что занятий не было.";
+ if(completed(previous))coach+=" В предыдущем периоде отмечено "+completed(previous)+" дн.";
+ if(strength.length)coach+=" Симметрия за последние 42 дня — "+strength.map(t=>LSI_BY[t.id].n.toLowerCase()+" "+t.txt+" ("+date(t.date)+")").join(", ")+".";
+ let football=before?"До операции обсудите с врачом допустимую активность и ограничения на поле.":"Возвращение к бегу, прыжкам и контакту требует отдельного допуска для каждого вида нагрузки.";
+ if(!before&&hops.length)football+=" За последние 42 дня есть результаты "+hops.length+" из 4 прыжковых тестов. Результаты сами по себе не дают допуска.";
+ const audit=[];
+ if(days.length<7)audit.push("Учтены только дни после операции, включая день операции.");
+ if(!last.morning)audit.push("Нет утренней анкеты за последний день периода.");
+ if(!previous.length||oldPain.length<2||pain.length<2)audit.push("Для сравнения боли нужно хотя бы по две записи за каждый период.");
+ if(!audit.length)audit.push("Сравнение основано на заполненных днях. Пропуски не считаются нулями.");
+ audit.push("Свободный текст и назначения автоматически не оцениваются.");
+ const flags=[];
+ if(reaction.some(d=>d.morning.swelling==="more"))flags.push("усилился отёк");
+ if(reaction.some(d=>d.morning.worse))flags.push("стало хуже после нагрузки");
+ if(rise)flags.push("выросла оценка боли");
+ if(loss)flags.push("уменьшилось сгибание");
+ let conclusion=alert?"По записям "+flags.join(", ")+". Обсудите изменения с лечащим специалистом, прежде чем увеличивать нагрузку.":!any?"За этот период нет записей. Заполните утреннюю проверку и дневник, затем соберите комитет за текущие семь дней.":missing?"Картина неполная. Отмечайте состояние колена на следующее утро после занятий.":"В отчёте собраны наблюдения за период. Следуйте согласованному плану. Переход на новый этап решает лечащий специалист.";
+ if(severe)conclusion="Есть отметка боли 10 из 10. Если сильная боль сохраняется, обратитесь за срочной медицинской помощью.";
+ const questions=[
+  alert?"Как изменить нагрузку с учётом отмеченной реакции колена?":before?"Какие движения разрешены до операции?":"Какие ограничения по опоре и сгибанию действуют сейчас?",
+  loss?"Нужно ли очно проверить уменьшение сгибания?":f?"Какой диапазон движения для меня сейчас целевой?":"Как и когда измерять сгибание и разгибание?"
+ ];
+ return {start,end:to,created:isoOf(today0()),phase:before?"До операции":to===isoOf(today0())?phaseFor(dayIndex()).name:"После операции",conclusion,alert,
+   stats:[{label:"Утро, дней",value:morning.length+" / "+days.length},{label:"Дни занятий",value:active?String(active):"—"},{label:"Сгибание",value:f?f.flex+"°":"—"}],
+   opinions:[{role:"Спортивный травматолог",text:trauma},{role:"Реабилитолог",text:rehab},{role:"Физиотерапевт",text:physio},{role:"Тренер по физподготовке",text:coach},{role:"Футбольный тренер",text:football},{role:"Независимый эксперт",text:audit.join(" ")}],questions};
+}
+const COUNCIL_KEY="rehab.council.v1";
+function councilState(run=false){
+ const now=today0(),sunday=addDays(now,-now.getDay());
+ const next=fmt(addDays(sunday,7)),end=addDays(sunday,-1);
+ let state=store.get(COUNCIL_KEY,null);
+ if(!state||state.operation!==info.date)state={operation:info.date,selected:"weekly",weekly:null,manual:null};
+ let changed=false;
+ if(state.weekly?.end!==isoOf(end)){
+   state.weekly=councilReport(end);
+   state.selected="weekly";
+   changed=true;
+ }
+ if(run){
+   state.manual=councilReport(now);
+   state.selected="manual";
+   changed=true;
+ }
+ if(changed){
+   try{localStorage.setItem(COUNCIL_KEY,JSON.stringify(state))}
+   catch{return {...state,next,unsaved:true}}
+ }
+ return {...state,next};
+}
+function councilHint(){
+ const {weekly,manual,selected}=councilState();
+ const report=selected==="manual"&&manual?manual:weekly;
+ return (report===weekly?"Воскресный отчёт":"Разбор по запросу")+" · по "+fmt(parseDate(report.end));
+}
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-council]");
+ if(!button)return;
+ const action=button.dataset.council;
+ if(action==="back"||action==="open"){
+   setTab(action==="back"?"today":"committee");
+   document.getElementById("view").scrollIntoView();
+   return;
+ }
+ if(tab!=="committee")return;
+ let state=councilState(action==="run");
+ if(action==="weekly"||action==="manual"){
+   state.selected=action;
+   try{localStorage.setItem(COUNCIL_KEY,JSON.stringify({operation:info.date,weekly:state.weekly,manual:state.manual,selected:action}))}
+   catch{state.unsaved=true}
+ }
+ document.getElementById("view").innerHTML=renderCommittee(state);
+ document.querySelector(".c-result")?.scrollIntoView({block:"start"});
+});
+function renderCommittee(state=councilState()){
+  const {weekly,manual,selected,next}=state;
+  const report=selected==="weekly"?weekly||manual:manual||weekly;
+  const date=iso=>esc(fmt(parseDate(iso)));
+  const links='<div class="row"><a class="btn ghost" href="#log">Дневник</a><a class="btn ghost" href="#info">Об операции</a></div>';
+  let html='<section class="council" aria-labelledby="council-title">'+
+    '<div class="c-head"><button type="button" class="btn ghost" data-council="back">← К программе</button><h2 id="council-title">Комитет по восстановлению</h2></div>'+
+    '<div class="card"><p>Шесть оценок по правилам приложения. Разбор проходит на устройстве без ИИ и отправки записей. Это не заключение врача.</p>'+
+    '<div class="c-run"><button type="button" class="btn" data-council="run">Собрать комитет сейчас</button><p class="muted">Ручной разбор включает сегодня. Автоматический охватывает 7 дней до воскресенья и появится при первом открытии с '+esc(next)+'.</p></div></div>';
+  if(state.unsaved)html+='<p class="alert crit">Отчёт не сохранился. Проверьте свободное место на устройстве.</p>';
+  if(!report)return html+'<div class="card"><h3>Отчётов пока нет</h3><p>Запишите самочувствие в дневник и соберите комитет, чтобы увидеть первый разбор.</p>'+links+'</div></section>';
+  if(weekly&&manual){
+    const toggle=(id,name)=>'<button type="button" class="btn'+(id===selected?'':' ghost')+'" data-council="'+id+'" aria-pressed="'+(id===selected)+'">'+name+'</button>';
+    html+='<div class="c-switch" role="group" aria-label="Выбор отчёта">'+toggle("weekly","Воскресный отчёт")+toggle("manual","По запросу")+'</div>';
+  }
+  html+='<div class="c-result'+(report.alert?' urgent':'')+'">'+
+    '<div class="c-date"><b>'+(report===weekly?'Воскресный отчёт':'Отчёт по запросу')+'</b> · '+date(report.start)+' — '+date(report.end)+'</div>'+
+    '<h3>'+(report.alert?'Общий вывод · требует внимания':'Общий вывод')+'</h3><p>'+esc(report.conclusion)+'</p>'+
+    '<div class="c-date">'+esc(report.phase)+' · Составлен '+date(report.created)+'</div></div>'+
+    '<dl class="c-numbers">'+report.stats.map(s=>'<div class="tile"><dt class="muted">'+esc(s.label)+'</dt><dd>'+esc(s.value)+'</dd></div>').join("")+'</dl>'+
+    '<h2>Мнения по ролям</h2><ol class="c-panel">'+report.opinions.map((o,i)=>'<li class="card"><h3><span aria-hidden="true">'+String(i+1).padStart(2,"0")+'</span>'+esc(o.role)+'</h3><p>'+esc(o.text)+'</p></li>').join("")+'</ol>';
+  if(report.alert)html+='<div class="alert crit">Если после операции нарастают боль, покраснение или отёк, срочно свяжитесь с врачом. При боли в груди или одышке вызовите скорую помощь.</div>';
+  if(report.questions.length)html+='<div class="card"><h2>Вопросы врачу</h2><ul>'+report.questions.map(q=>'<li>'+esc(q)+'</li>').join("")+'</ul></div>';
+  return html+links+'<p class="muted" style="margin-top:14px">Хранится последний отчёт каждого типа. Новые записи войдут в следующий разбор.</p></section>';
+}
 function renderToday(){
  const day=dayIndex(),p=phaseFor(day),today=isoOf(today0()),plan=planFor(p),items=currentItems(p);
  const i=weekday(today0()),rest=!SLOTS[PHASES.indexOf(p)][i],expired=plan&&plan.until<today;
@@ -824,6 +1007,10 @@ function renderToday(){
  let html='<div class="card"><p class="muted">'+DAYS[i]+' · '+fmt(today0())+' · '+esc(p.name)+'</p><h2>'+(rest?"Отдых":!plan||expired?"План на сегодня":esc(dayLabel(today0())))+'</h2><p>'+summary+'</p>'+
  visits.map(v=>'<div class="alert"><b>Приём · '+esc(v.time)+'</b>'+esc(v.title)+'</div>').join("")+
  '<div class="row"><a href="#log">Дневник и календарь</a><a href="#info">Назначения</a></div></div>';
+ html+='<button type="button" class="council-entry" data-council="open">'+
+ '<svg class="council-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8" r="4"/><circle cx="6" cy="13" r="3"/><circle cx="26" cy="13" r="3"/><path d="M1 23v-1a5 5 0 0 1 7-4.6M31 23v-1a5 5 0 0 0-7-4.6M8 27v-3a8 8 0 0 1 16 0v3M16 20v6m-3-3h6"/></svg>'+
+ '<span><strong>Комитет по восстановлению</strong><small>'+esc(councilHint())+'</small></span>'+
+ '<svg width="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>';
  html+='<details class="card"><summary>Когда нужна срочная помощь</summary>'+RED.map(x=>'<div class="alert crit">'+esc(x)+'</div>').join("")+'</details>';
  html+=renderMorning();
  if(!rest&&reviewReason(p))html+='<div class="alert">'+esc(reviewReason(p))+' <a href="#tests">Открыть тесты</a></div>';
@@ -955,6 +1142,49 @@ function renderReadiness(p){
   return '<div class="card"><h2>Готовность к следующему этапу</h2><p class="muted" style="font-size:.88rem">Приложение учитывает дневник за последние 7 календарных дней и тесты за 42 календарных дня, включая сегодня. После операции учитываются только замеры со дня операции. Эти сроки служат напоминанием об обновлении данных и не являются медицинскими нормативами. Переход разрешает хирург.</p>'+
    '<ul class="checks">'+R.map(r=>'<li><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--line)"><span>'+esc(r.label)+(r.detail?' <span class="muted">· '+esc(r.detail)+'</span>':'')+'</span><span class="st st-'+r.st+'">'+(r.st==="ok"?"выполнено":r.st==="no"?"не выполнено":"нет данных")+'</span></div></li>').join("")+'</ul>'+
    '<div class="row" style="margin-top:10px"><b>'+ok+' из '+R.length+'</b><button class="btn ghost" type="button" data-report="1">Сводка для врача</button><span class="muted" id="copied2" role="status"></span></div></div>';
+}
+
+function committeeData(end=today0()){
+  const today=today0(),last=end>today?today:end,to=isoOf(last);
+  const mornings=store.get("rehab.morning",{})||{},completed=store.get("rehab.done",{})||{};
+  const dates=new Set(),rows=new Map(),days=[],previous=[];
+  const number=v=>{
+    if(typeof v!=="number"&&(typeof v!=="string"||!v.trim())) return null;
+    return Number.isFinite(Number(v))?Number(v):null;
+  };
+  for(let offset=-41;offset<=0;offset++){
+    const date=isoOf(addDays(last,offset));
+    if(info.date&&to>=info.date&&date<info.date) continue;
+    dates.add(date);
+    if(offset< -13) continue;
+    const m=mornings[date],pain=number(m?.pain);
+    const morning=pain!==null&&pain>=0&&pain<=10&&["no","same","more"].includes(m.swelling)&&typeof m.worse==="boolean"
+      ?{pain,swelling:m.swelling,worse:m.worse}:null;
+    const row={date,morning,pain:null,flex:null,ext:null,mode:null,done:completed[date]===true};
+    rows.set(date,row);
+    (offset< -6?previous:days).push(row);
+  }
+  for(const entry of store.get("rehab.log",[])||[]){
+    const row=rows.get(entry?.date);
+    if(!row) continue;
+    const pain=number(entry.pain),ext=number(entry.ext),flex=number(entry.flex);
+    if(pain!==null&&pain>=0&&pain<=10) row.pain=pain;
+    if(ext!==null&&ext>=-20&&ext<=30) row.ext=ext;
+    if(flex!==null&&flex>=0&&flex<=160){
+      row.flex=flex;
+      row.mode=["а","п"].includes(entry.mode)?entry.mode:null;
+    }
+  }
+  const known=new Set(LSI_TESTS.map(t=>t.id)),latest=new Map();
+  for(const r of store.get("rehab.lsi",[])||[]){
+    if(!known.has(r?.test)||!dates.has(r.date)||latest.get(r.test)?.date>r.date) continue;
+    const h=number(r.h),o=number(r.o);
+    if(!(h>0&&o>0)) continue;
+    const result=lsiResult({test:r.test,h,o});
+    if(Number.isFinite(result.val)) latest.set(r.test,{id:r.test,date:r.date,txt:result.txt});
+  }
+  const tests=LSI_TESTS.map(t=>latest.get(t.id)).filter(Boolean);
+  return {start:days[0].date,end:to,days,previous,tests};
 }
 
 /* ---------- сводка для врача ---------- */
@@ -1362,16 +1592,20 @@ function renderPhone(i){
 let renderedDate="";
 function render(){
   renderedDate=isoOf(today0());
+  councilState();
   renderSummary();
   renderHero();
   renderPhone(activeStep);
   const v=document.getElementById("view");
-  v.innerHTML={today:renderToday,phases:renderPhases,tests:renderTests,role:renderRole,log:renderLog,info:renderInfo}[tab]();
-  v.setAttribute("role","tabpanel");v.setAttribute("aria-labelledby","t-"+tab);
+  v.innerHTML={committee:renderCommittee,today:renderToday,phases:renderPhases,tests:renderTests,role:renderRole,log:renderLog,info:renderInfo}[tab]();
+  v.setAttribute("role",tab==="committee"?"region":"tabpanel");
+  v.setAttribute("aria-labelledby",tab==="committee"?"council-title":"t-"+tab);
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab?"true":"false"));
 }
 function checkDate(){
-  if(tab==="today"&&renderedDate!==isoOf(today0()))render();
+  if(!renderedDate||document.hidden||renderedDate===isoOf(today0()))return;
+  if(tab==="today"||tab==="committee")render();
+  else{councilState();renderedDate=isoOf(today0())}
 }
 document.addEventListener("visibilitychange",checkDate);
 setInterval(checkDate,30000);
@@ -1519,3 +1753,4 @@ if(!store.get("rehab.info",{}).date){
 </script>
 </body>
 </html>
+
