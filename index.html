@@ -278,6 +278,99 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
   .council .c-numbers dd{margin:0;font-size:1.3rem;text-align:right}
   .council .c-run button{width:100%}
 }
+/* Видеотека техники */
+button.film-open,button.film-banner,dialog.film-ui{
+  --film-lime:#c1ff48;--film-panel:#11171c;--film-line:#37434c;--film-dim:#bac8d0;
+  background:var(--film-panel);color:#fff;font-family:var(--font-body);line-height:1.35;
+}
+button.film-open,button.film-banner,dialog.film-ui button{
+  cursor:pointer;min-height:44px;font-size:1rem;font-weight:600;border:1px solid var(--film-line);
+  border-radius:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+button.film-open{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:8px 14px;max-width:100%}
+button.film-open::before,.film-banner .film-cover::before{
+  content:"";display:block;width:0;height:0;border-block:7px solid transparent;border-left:11px solid var(--film-lime)
+}
+button.film-banner{
+  width:100%;margin:0 0 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:clamp(10px,3vw,18px);padding:clamp(12px,3vw,20px);text-align:left;border-radius:15px;
+  background:linear-gradient(115deg,#1d292f,#11171c 72%,#202d2a)
+}
+.film-banner .film-cover{display:grid;place-items:center;width:clamp(44px,9vw,60px);aspect-ratio:1;border-radius:50%;background:var(--film-lime)}
+.film-banner .film-cover::before{margin-left:4px;border-block-width:9px;border-left:14px solid #11171c}
+.film-banner strong,.film-banner small{display:block;overflow-wrap:anywhere}
+.film-banner strong{font-size:clamp(1.05rem,3.5vw,1.35rem);font-weight:700;line-height:1.18}
+.film-banner small{color:var(--film-dim);font-weight:400;font-size:.9rem;margin-top:5px}
+.film-banner::after{content:"↗";font-size:1.45rem;color:var(--film-lime)}
+dialog.film-ui{
+  width:min(560px,calc(100vw - 24px));max-width:100%;max-height:95vh;max-height:95dvh;
+  padding:0 0 env(safe-area-inset-bottom,0px);margin:auto;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--film-line);border-radius:20px;box-shadow:0 20px 90px #0009;
+  color-scheme:dark;scrollbar-color:#536471 var(--film-panel);overflow-wrap:anywhere
+}
+dialog.film-ui::backdrop{background:rgba(3,7,10,.8);backdrop-filter:blur(5px)}
+body:has(dialog.film-ui[open]){overflow:hidden}
+dialog.film-ui button{background:#222d35;color:white;font-family:inherit;line-height:1.2;padding:9px 13px}
+dialog.film-ui :is(button,a,input):focus-visible{outline:3px solid var(--film-lime);outline-offset:2px}
+dialog.film-ui .film-bar{
+  position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;
+  padding:8px 14px;background:#11171cf7;border-bottom:1px solid var(--film-line)
+}
+.film-ui .film-bar b{margin-right:auto;color:var(--film-lime);font-size:.92rem;font-weight:700;letter-spacing:.1em}
+.film-ui .film-bar .film-x{font:400 28px/1 Arial,sans-serif;padding:0;width:44px;border-radius:50%}
+.film-ui .film-pad{padding:clamp(14px,4vw,22px);min-width:0}
+.film-ui .film-pad :is(h2,h3){color:white;font:700 clamp(1.45rem,5vw,1.9rem)/1.12 var(--font-body);letter-spacing:-.025em;margin:0 0 8px}
+.film-ui .film-pad h3{font-size:1.1rem;margin:22px 0 8px}
+.film-ui .film-pad small{display:block;font-size:.9rem;color:var(--film-dim)}
+.film-ui input[type=search]{display:block;margin:16px 0 8px;width:100%;min-height:46px;padding:10px 14px;font:inherit;font-size:16px;color:white;background:#1a232a;border:1px solid #54636d;border-radius:10px}
+.film-ui input[type=search]::placeholder{color:var(--film-dim)}
+.film-ui button.film-row{
+  display:grid;width:100%;grid-template-columns:min(92px,32%) minmax(0,1fr);gap:14px;
+  align-items:center;text-align:left;padding:9px 0;line-height:1.3;background:transparent;border:0;
+  border-bottom:1px solid var(--film-line);border-radius:0
+}
+.film-ui :is(.film-row,.film-screen)>canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#0c1115}
+.film-ui .film-row canvas{border-radius:8px}
+.film-ui .film-grid,.film-ui .film-screen{min-width:0}
+.film-ui .film-cue{display:flex;align-items:baseline;gap:12px;padding:13px 18px;background:var(--film-lime);color:#11171c;font-size:1.03rem;font-weight:600}
+.film-ui .film-cue>span{flex:none;font-weight:700;letter-spacing:.04em;font-size:.85rem}
+.film-ui input.film-track{display:block;width:100%;height:44px;margin:4px 0;accent-color:var(--film-lime);cursor:pointer}
+.film-ui .film-control{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.film-ui .film-control button{flex:1 1 auto;padding:10px;min-width:44px}
+.film-ui .film-control .major{background:var(--film-lime);color:#11171c;border-color:var(--film-lime)}
+.film-ui .film-control button[aria-pressed=true]:not(.major){color:var(--film-lime);background:#283b20;border-color:var(--film-lime)}
+.film-ui .film-pad p{line-height:1.48;color:#e5edf1;margin:16px 0 0}
+.film-ui .film-pad .film-warning{padding:12px 14px;background:#342c23;border-left:3px solid #ffbc65;border-radius:6px;color:#ffe4bf}
+.film-ui .film-pad a{display:inline-flex;align-items:center;min-height:44px;color:var(--film-lime);text-underline-offset:3px}
+@media(hover:hover){
+  button.film-open:hover,button.film-banner:hover,.film-ui button:hover{border-color:var(--film-lime)}
+  .film-ui button.film-row:hover{color:var(--film-lime)}
+}
+@media(max-width:600px){
+  dialog.film-ui{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;border-bottom:0;max-height:min(95dvh,calc(100dvh - env(safe-area-inset-top,0px)))}
+}
+@media(orientation:landscape) and (max-height:540px){
+  dialog.film-ui{width:min(900px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));margin:auto;border-radius:14px}
+  .film-ui .film-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,1fr);align-items:start}
+  .film-ui .film-pad{padding:12px}
+  .film-ui .film-cue{padding:10px 12px;font-size:.94rem}
+}
+/* Основной экран открывается сразу. Обзор и сводка доступны внизу. */
+.program-band{padding-top:env(safe-area-inset-top,0px)}
+.program-band .wrap{padding-top:8px}
+.cine{display:none}
+body.show-intro .cine{display:block}
+.quick-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.quick-tools strong{font:bold italic 19px Arial;letter-spacing:-.5px}
+.quick-tools button{color:var(--accent);cursor:pointer;background:transparent;border:0;min-height:44px;padding:6px;font-weight:600;font-size:15px}
+#draft-week ol,#workout ol{padding-left:21px}
+#draft-week li,#workout li{padding:6px 0}
+#draft-week>ol>li+li,#workout>ol>li+li{border-top:1px solid var(--line)}
+#draft-week .film-open,#workout .film-open{margin-top:7px}
+#draft-week>h2{font-weight:800;font-size:1.45rem;letter-spacing:-.5px}
+#draft-week .dose-note{font-size:.95rem;margin:8px 0 12px;color:var(--muted)}
+#view :is(.film-banner,.film-open){min-height:44px}
+.film-sequence{display:block;width:100%;cursor:pointer;min-height:46px;border:0;border-radius:9px;background:#bcfa45;color:#11171c;font:700 16px Arial;padding:12px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -334,13 +427,7 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
 
 <div class="program-band" id="program">
 <div class="wrap">
-  <header class="top">
-    <h2 style="font-size:1.9rem;margin:0">Программа на каждый день</h2>
-    <div class="sub">Профессиональный футбол · ревизия ПКС</div>
-  </header>
-  <div class="notice"><b>Важно.</b> Это рабочий план, а не назначение врача. Сроки ориентировочные: после ревизии переход на следующий этап зависит от критериев, а не от даты. Нагрузку, брейс и ограничения по сгибанию определяет хирург и реабилитолог клуба.</div>
-
-  <section class="summary" id="summary" aria-label="Сводка"></section>
+  <header class="quick-tools"><strong>РЕАБИЛИТАЦИЯ</strong><button type="button" data-film="library">▶ Видеотека</button></header>
 
   <nav class="tabs" role="tablist" aria-label="Разделы">
     <button role="tab" id="t-today" data-tab="today" aria-selected="true">Сегодня</button>
@@ -352,6 +439,9 @@ footer{color:var(--muted);font-size:.82rem;padding:8px 0 calc(32px + env(safe-ar
   </nav>
 
   <main id="view"></main>
+  <section class="summary" id="summary" aria-label="Сводка"></section>
+  <div class="quick-tools"><button type="button" id="aboutApp">Как это работает</button><button type="button" data-council="open">Комитет</button></div>
+  <dialog class="film-ui" id="film-dialog" aria-label="Видеотека упражнений"></dialog>
   <footer>Локальная версия · Дневник и настройки хранятся в этом браузере. При очистке его данных записи могут пропасть.</footer>
 </div>
 </div>
@@ -407,7 +497,8 @@ function localAthlete(){
 }
 function hasBraceSchedule(){
  const a=localAthlete();
- return hasProtocol()&&PRIVATE_PROFILE.active&&info.date===PRIVATE_PROFILE.date&&a.operated===PRIVATE_PROFILE.operated&&a.angleNote===PRIVATE_PROFILE.angleNote;
+ const defaults=PRIVATE_PROFILE.active?PRIVATE_PROFILE:store.get("rehab.defaults.v9",null);
+ return hasProtocol()&&defaults&&info.date===defaults.date&&a.operated===defaults.operated&&a.angleNote===defaults.angleNote;
 }
 function braceRecord(day=dayIndex()){
  const a=localAthlete(),date=isoOf(addDays(parseDate(info.date),day));
@@ -754,12 +845,142 @@ function sessionTime(ms){
   const n=Math.ceil(Math.max(0,ms)/1000);
   return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 }
+function drawMatFilm(ctx,id,t){
+ const c=ctx,pi=Math.PI,lime="#c1ff48",ankle=id.endsWith("Ankle"),glute=id.endsWith("Glute"),
+  quad=id==="guidedThigh",assist=id==="guidedMotion",slide=id==="slide",bridge=id==="bridge",core=id==="core",
+  bent=bridge||core,guided=id.startsWith("guided");
+ const ease=u=>(1-Math.cos(pi*Math.max(0,Math.min(1,u))))/2;
+ const v=ease(3*t-1)-ease(3*t-2),pulse=v*(.86+.14*Math.cos(12*pi*t)),rad=pi/180;
+ c.save();c.lineCap="round";c.lineJoin="round";
+ const fade=(x,y,x2,y2,...colors)=>{
+  const g=c.createLinearGradient(x,y,x2,y2);
+  colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g;
+ };
+ const path=(d,fill,stroke,width=1)=>{
+  const p=new Path2D(d);
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p)}
+ };
+ const oval=(x,y,w,h,col,angle=0)=>{
+  c.beginPath();c.ellipse(x,y,w,h,angle,0,2*pi);c.fillStyle=col;c.fill();
+ };
+ const local=(x,y,a,draw)=>{c.save();c.translate(x,y);c.rotate(a);draw();c.restore()};
+ const metal=(a,b)=>fade(0,a,0,b,"#f7faf9","#c7d1d5","#8c9ca6","#445560");
+ const cloth=(a,b)=>fade(0,a,0,b,"#8999a3","#465762","#27353f","#172129");
+ const glow=(d,strength=pulse)=>{
+  c.save();c.shadowColor=lime;c.shadowBlur=6+14*strength;c.globalAlpha=.36+.6*strength;
+  path(d,lime,"#e0ff95",1.2);c.restore();
+ };
+ c.fillStyle=fade(0,0,0,600,"#12191e","#202d35","#12191e");c.fillRect(0,0,800,600);
+ for(let x=0;x<800;x+=40)path("M"+x+" 0v600",null,"#c6e8ff0a");
+ for(let y=0;y<600;y+=40)path("M0 "+y+"h800",null,"#c6e8ff0a");
+ oval(405,456,365,20,"#060b0f85");
+ path("M36 435L60 417H745L768 435V447H36Z",fade(0,417,0,447,"#465963","#33434d","#172129"));
+ path("M36 435H768M60 417H745",null,"#79909a",1.5);
+ for(let j=52;j<761;j+=12)path("M"+j+" 438v5",null,"#c2dbe32b");
+ oval(330,426,284,7,"#050d14a8");
+ // Два жёстких сегмента ноги. Угол колена определяется положением таза и голеностопа.
+ const lift=bridge?.51*v:0,hx=190+175*Math.cos(lift),hy=394-175*Math.sin(lift);
+ const bend=(25+(assist?5:slide?34:0)*v)*rad,ay=bent?402:slide?401:359;
+ const ax=bent?550:hx+Math.sqrt((310*Math.cos(bend/2))**2-(ay-hy)**2);
+ const dx=ax-hx,dy=ay-hy,dist=Math.hypot(dx,dy),offset=Math.sqrt(Math.max(0,155**2-(dist/2)**2));
+ const kx=(hx+ax)/2+dy*offset/dist,ky=(hy+ay)/2-dx*offset/dist;
+ const femur=Math.atan2(ky-hy,kx-hx),shin=Math.atan2(ay-ky,ax-kx);
+ const shoe=bent?0:slide?-1.05:-1.32+(ankle?-.34*v+.22*(ease(6*t-4)-ease(6*t-5)):0);
+ if(!bent&&!slide){
+  const top=ky+22;
+  path("M408 425L427 390Q453 "+top+" "+kx+" "+top+"L"+(ax+6)+" "+(ay+15)+"Q"+(ax+23)+" 381 "+(ax+23)+" 397V425Z",fade(0,top,0,425,"#6b818d","#334953","#23323c"),"#71848b");
+  path("M440 414H"+(ax+11),null,"#88a2af66",2);
+  if(guided)path("M469 397H584",null,"#a1b6c177",1);
+ }
+ function leg(far){
+  c.save();
+  if(far){c.translate(bent?32:10,bent?-5:-11);c.filter="brightness(0.57)"}
+  local(kx,ky,shin,()=>{
+   path("M-9 -18Q17 -19 60 -14L146 -10Q160 -10 161 3Q159 14 144 12L110 13C85 16 57 30 25 19L-8 16Z",metal(-18,22));
+   path("M35 -11L129 -6",null,"#ffffff70",2);
+   path("M118 -12L154 -10L154 13L117 13Z",cloth(-12,13));
+   path("M123 -11V12M128 -11V12",null,"#b9ccd6",2);
+  });
+  local(ax,ay,shoe,()=>{
+   path("M-16 -10Q-9 -18 6 -13L30 -2Q56 1 59 12L55 20H-12Q-21 11 -16 -10Z",metal(-14,20),"#9eafb8");
+   path("M-16 12Q13 17 58 9L57 17Q50 23 -14 21Z","#e6eeef");
+   path("M3 -5L-4 7M10 -3L4 8M17 0L11 9",null,"#435461",2);
+   if(ankle&&!far)glow("M-13 -9Q-3 -14 6 -9L14 2L-11 6Z",v);
+  });
+  local(hx,hy,femur,()=>{
+   path("M0 -32C40 -32 68 -36 111 -24L154 -19Q174 -16 172 2Q169 21 149 19C108 17 69 33 10 31Z",metal(-34,30));
+   if(quad&&!far)glow("M57 -25Q104 "+(-36-3*pulse)+" 145 -12Q137 1 119 0L65 8Z");
+   path("M-25 -32Q20 -39 69 -34L80 29Q42 36 -6 32Q-35 25 -25 -32Z",cloth(-34,34));
+   path("M66 -32L76 28M-10 -22L63 -25",null,"#b1c2ca",2);
+  });
+  if(!far&&(assist||slide)){
+   oval(kx,ky,17,17,"#243139");oval(kx,ky,12,12,lime);oval(kx,ky,7,7,"#33452d");
+   if(assist){
+    local(kx,ky,femur,()=>path("M-57 0H-12",null,"#26363f",9));
+    local(kx,ky,shin,()=>path("M12 0H60",null,"#26363f",9));
+   }
+  }
+  c.restore();
+ }
+ leg(true);
+ // Голова, плечевой пояс и опора под затылком.
+ path("M69 427Q63 407 85 405H147Q171 405 166 427Z",fade(0,404,0,427,"#84969e","#40505a"));
+ path("M126 369L192 367L203 413L143 399Z",metal(366,413));
+ local(123,382,0,()=>{
+  path("M-37 12Q-47 -21 -15 -31L-4 -31L5 -41L10 -31L23 -29Q33 -30 33 -18L25 13Q8 35 -19 25Z",metal(-33,27));
+  path("M-24 -26Q-10 -29 -12 -18L-21 -5L-5 7L10 10L18 23Q-5 36 -28 24Q-54 -1 -24 -26Z","#26333d");
+  oval(0,6,7,6,"#97a5ae");path("M-8 -23L-3 -21M14 -26L15 -22",null,"#283b46",2);
+ });
+ local(190,394,-lift,()=>{
+  path("M-25 -24Q-8 -48 36 -42C89 -39 104 -26 149 -34L166 -30L166 29Q121 "+(17+8*(core?v:0))+" 77 29Q19 40 -16 24Q-35 8 -25 -24Z",metal(-43,33));
+  path("M128 -30L136 24M-20 -24Q-9 -5 -24 16",null,"#f7faf9a3",2);
+  if(core)glow("M71 -35Q103 -29 143 -31L145 -9Q99 -1 72 -16Z");
+ });
+ leg(false);
+ local(hx,hy,-lift-(core?.14*v:0),()=>{
+  path("M-28 -32Q12 -40 32 -24L36 15Q20 39 -13 32Q-36 26 -28 -32Z",cloth(-34,32));
+  path("M-23 -31L-21 25",null,"#b8c7cf",3);
+  if(glute||bridge)glow("M-18 -7Q-4 -25 25 -11Q37 15 12 25Q-27 35 -18 -7Z");
+  if(core)path("M-21 -27L18 -20",null,lime,4);
+ });
+ // Рука лежит на мате, плечо остаётся неподвижным.
+ local(190,392,0,()=>{
+  path("M-18 -11Q-6 -26 19 -13L78 2Q96 2 105 9L133 17L147 16L160 25Q148 31 130 27L72 27L-1 19Q-22 17 -18 -11Z",metal(-16,28));
+  path("M-20 -13Q-5 -29 22 -15L37 -9L30 22L-3 20Q-23 16 -20 -13Z",cloth(-20,22));
+  path("M118 15L116 26",null,"#26343d",5);
+ });
+ if(ankle){
+  c.beginPath();c.arc(ax,ay,74,-1.73,-1.01);c.strokeStyle=lime;c.lineWidth=2;c.stroke();
+  for(const a of [-1.73,-1.01])local(ax+74*Math.cos(a),ay+74*Math.sin(a),a+(a===-1.73?-pi/2:pi/2),()=>path("M-6 -4L0 0L-6 4",null,lime,2));
+ }
+ if(bridge||core||slide||assist){
+  const x=bridge?hx-45:core?hx+14:ax,y=bridge?hy:core?hy-49:ay+30;
+  local(x,y,bridge?-pi/2:core?.18-.3*v:pi,()=>{
+   path("M-15 0H18M11 -6L18 0L11 6",null,lime,2);
+  });
+ }
+ const [label,x,y]=ankle?[guided?"Стопа · с инструктором":"Стопа · колено неподвижно",ax,ay]:
+  glute?[guided?"Ягодицы · под наблюдением":"Ягодицы · таз на мате",hx,hy+5]:
+  quad?["Напряжение бедра",hx+103*Math.cos(femur),hy+103*Math.sin(femur)-16]:
+  assist?["Сгибание с поддержкой",kx,ky]:slide?["Пятка скользит по мату",ax,ay+16]:
+  bridge?["Подъём таза",hx,hy+2]:["Наклон таза на выдохе",299,373];
+ const right=x>465,elbow=x+(right?-65:65),yy=Math.max(175,y-126);
+ c.font="600 21px Arial, sans-serif";c.textAlign=right?"right":"left";c.textBaseline="bottom";
+ const end=elbow+(right?-1:1)*(c.measureText(label).width+12);
+ path("M"+x+" "+(y-9)+"V"+yy+"L"+elbow+" 144H"+end,null,"#c1ff48bd",1.5);
+ oval(x,y,7,7,"#152017");oval(x,y,4,4,lime);
+ c.fillStyle=lime;c.fillText(label,elbow+(right?-5:5),135);
+ c.restore();
+}
 function exerciseDoseList(items){
-  return '<ol>'+items.map((x,i)=>{
+  const ids=items.map(x=>x.id).filter(id=>filmRenderers.has(id));
+  const sequence=ids.length>1?'<button class="film-sequence" type="button" data-reel="'+ids.join(" ")+'">▶ Смотреть весь комплекс · '+ids.length*9+' сек</button>':'';
+  return sequence+'<ol>'+items.map((x,i)=>{
     const last=i===items.length-1;
     const rest=last&&x.sets===1?"Завершение тренировки":
       "Отдых "+esc(x.rest)+" сек "+(last?"между подходами":x.sets===1?"перед следующим упражнением":"после каждого подхода, включая переход к следующему упражнению");
-    return '<li><b>'+esc(x.name)+'</b> · '+esc(x.sets)+' × '+esc(x.dose)+'<br><span class="muted">'+rest+'</span></li>';
+    return '<li><b>'+esc(x.name)+'</b> · '+esc(x.sets)+' × '+esc(x.dose)+'<br><span class="muted">'+rest+'</span><br>'+filmButton(x.id)+'</li>';
   }).join("")+'</ol>';
 }
 function renderSession(p,items){
@@ -803,7 +1024,8 @@ function renderSession(p,items){
       html+='<p><b>Подход '+(n+1)+' из '+x.sets+' · '+esc(x.dose)+'</b></p>'+
         (x.tip?'<p>'+esc(x.tip)+'</p>':'')+
         (x.easy?'<p class="muted">Облегчённый вариант только по согласованию со специалистом · '+esc(x.easy)+'</p>':'')+
-        (/^https:\/\//i.test(x.video)?'<p><a href="'+esc(x.video)+'" target="_blank" rel="noopener noreferrer">Видео по теме ↗</a></p>':'')+
+        filmButton(x.id)+
+        (/^https:\/\//i.test(x.link)?'<p><a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">Видео специалиста ↗</a></p>':'')+
         '<div class="row">'+button("done","Подход выполнен");
     }
     html+=button("stop","Остановить",true)+'</div>';
@@ -949,8 +1171,8 @@ function draftItem(id){
 function draftDay(p,i){
  const ids=draftIds(p,i);
  if(!ids.length)return '<p>Восстановление · оценить боль, отёк и реакцию на вчерашнюю нагрузку.</p>';
- if(ids.includes("game"))return '<p>Матч только с письменным допуском. Минуты и замены определяют врач и тренер.</p>';
- if(ids.includes("team"))return '<p>Командная работа по плану штаба. Время, паузы и контакт согласовать отдельно.</p>';
+ if(ids.includes("game"))return '<p>Матч только с письменным допуском. Минуты и замены определяют врач и тренер.</p>'+filmButton("game");
+ if(ids.includes("team"))return '<p>Командная работа по плану штаба. Время, паузы и контакт согласовать отдельно.</p>'+filmButton("team");
  return exerciseDoseList(ids.map(draftItem));
 }
 function draftWeek(p,start){
@@ -983,14 +1205,14 @@ function weeklyPreview(p,plan,today){
  const warning=pauseReason();
  const blocked=warning&&warning!=="Заполните утреннюю проверку."?warning:reviewReason(p);
  if(blocked)return '<section class="card"><h2>Занятие на паузе</h2><p>'+esc(blocked)+'</p></section>';
- const heading=unconfigured?"Пример занятия":first>today0()?"Первое занятие · "+fmt(first):"Сегодня · "+fmt(first);
+ const heading=first>today0()?"Первое занятие · "+fmt(first):"Сегодня · "+fmt(first);
  return '<section class="card" id="draft-week"><h2>'+heading+'</h2>'+
-   '<p class="alert"><b>Проект для проверки специалистом</b>Подходы и паузы — пример на одно занятие. Согласуйте нагрузку до начала.</p>'+
-   (early?'<p>Дома только после разрешения этих движений. Колено остаётся неподвижным в назначенном положении. Углы ортеза, опору и упражнения для колена проверяют отдельно.</p>':'')+
+   '<p class="dose-note">'+(unconfigured?'Пример первого этапа. ':esc(p.name)+'. ')+'Подходы и паузы согласуйте со специалистом до занятия.</p>'+
+   (early?'<div class="alert">Только после разрешения этих движений дома. Колено неподвижно в назначенном положении.</div>':'')+
    draftDay(p,weekday(first))+
    '<details><summary>План на семь дней</summary><p>Одна запись на день. Пропущенную нагрузку не переносите. Повышение объёма и переход на новый этап — после повторной оценки.</p>'+
    draftWeek(p,unconfigured?null:first)+'</details>'+
-   (issue?'<p>'+esc(issue)+'</p><a class="btn ghost" href="#info">Сверить назначения</a>':
+   (issue?'<details><summary>Ограничения и допуск</summary><p>'+esc(issue)+'</p><a class="btn ghost" href="#info">Сверить назначения</a></details>':
    '<button type="button" class="btn" id="fill-week">Проверить и изменить неделю</button>')+'</section>';
 }
 function dayLabel(date){
@@ -1044,6 +1266,162 @@ function scheduledItems(p,plan,i){
  const rank=id=>order.includes(id)?order.indexOf(id):order.length;
  return items.sort((a,b)=>rank(a.id)-rank(b.id));
 }
+function drawMachineFilm(ctx,id,t){
+ const c=ctx,bike=id==="bike",press=id==="press",curl=id==="hamCurl",machine=!bike&&!press;
+ const tau=Math.PI*2,lime="#c1ff48",shadow="#10171b",metal="#46535c";
+ const q=Math.max(0,1-Math.abs(3*t-2)),u=q*q*(3-2*q);
+ const off=(p,x,y)=>[p[0]+x,p[1]+y],rad=(p,a,r)=>off(p,Math.cos(a)*r,Math.sin(a)*r);
+ const between=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+ const angle=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+ function path(points,color,width,dash=[]){
+  c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);
+  c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+ }
+ function dot(p,r,color){
+  c.beginPath();c.arc(...p,r,0,tau);c.fillStyle=color;c.fill();
+ }
+ function grad(x,y,X,Y,colors){
+  const g=c.createLinearGradient(x,y,X,Y);colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g;
+ }
+ function beam(a,b,w=18){
+  path([a,b],shadow,w+4);path([a,b],metal,w);
+  path([off(a,0,-w*.25),off(b,0,-w*.25)],"#74828a",w*.19);
+ }
+ function hub(p,r){
+  dot(p,r,shadow);dot(p,r*.87,grad(...off(p,-r,-r),...off(p,r,r),["#94a2a7","#3b4851","#202c35"]));
+  dot(p,r*.54,"#172128");dot(p,r*.25,"#a8b7bd");
+ }
+ function ring(p,r,color,w,a=0,b=tau){
+  c.beginPath();c.arc(...p,r,a,b);c.strokeStyle=color;c.lineWidth=w;c.stroke();
+ }
+ function pad(a,b,w){
+  path([a,b],"#10171d",w+5);path([a,b],"#33414a",w);
+  path([a,b],"#233039",w*.62);
+ }
+ // A rotation into the segment frame keeps the contour and its highlight together.
+ const skin=["#f0f4f4","#b9c6cb","#809198","#586970"],kit=["#a2b0b9","#687984","#394651","#26323d"];
+ function limb(a,b,r,s,colors,bulge=0){
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  c.save();c.translate(...a);c.rotate(angle(a,b));
+  c.beginPath();c.moveTo(0,-r);
+  c.bezierCurveTo(L*.32,-r-bulge*.32,L*.82,-s,L,-s);
+  c.arc(L,0,s,-Math.PI/2,Math.PI/2);
+  c.bezierCurveTo(L*.65,s,L*.46,r+bulge*1.6,0,r);
+  c.arc(0,0,r,Math.PI/2,Math.PI*1.5);
+  c.fillStyle=grad(0,-r,0,r+bulge,colors);c.fill();c.restore();
+ }
+ function shoe(a,rotation){
+  c.save();c.translate(...a);c.rotate(rotation);
+  c.fillStyle=grad(0,-10,0,20,["#c9d2d4","#89979d","#50616b"]);
+  c.beginPath();c.moveTo(-15,-5);c.quadraticCurveTo(-23,5,-19,17);
+  c.lineTo(60,17);c.quadraticCurveTo(67,6,48,4);c.lineTo(22,-5);
+  c.quadraticCurveTo(13,-11,6,-4);c.lineTo(-15,-5);c.fill();
+  path([[-18,17],[41,17],[59,14]],"#e6ecec",6);
+  path([[-12,3],[2,10],[22,2]],"#34434d",4);
+  for(let j=0;j<3;j++)path([[18+j*6,0+j*2],[15+j*6,5+j*2]],"#eff3f3",2);
+  c.restore();
+ }
+ const H=bike?[292,261]:press?[268,360]:[301,329],S=bike?[375,124]:press?[193,215]:[271,167];
+ const crank=[416,464],pivot=[446,324],pedalAngle=t*tau*3-Math.PI/2;
+ const a=curl?.46+1.39*u:1.55-.91*u;
+ function pose(far){
+  if(machine){
+   const r=far&&!curl?1.55:a,k=off(pivot,far?-9:0,far?-6:0);
+   return {k,ankle:rad(k,r,146),rot:r-Math.PI/2};
+  }
+  const pedal=rad(crank,pedalAngle+(far?Math.PI:0),58);
+  const ankle=bike?off(pedal,-35,-22):[467+76*u,338-(far?8:0)];
+  const length=bike?140:145;
+  const d=Math.hypot(ankle[0]-H[0],ankle[1]-H[1]);
+  const k=rad(between(H,ankle,.5),angle(H,ankle)-Math.PI/2,Math.sqrt(Math.max(0,length*length-d*d/4)));
+  return {k,ankle,rot:bike?0:-Math.PI/2,pedal};
+ }
+ const front=pose(false),back=pose(true);
+ function leg({k,ankle,rot}){
+  limb(k,ankle,17,10,skin,9);
+  limb(between(k,ankle,.73),ankle,12,10,["#e3ebef","#aab7bf","#85939a"]);
+  limb(H,k,30,18,skin,5);
+  limb(H,between(H,k,.55),33,28,kit);
+  const hem=between(H,k,.59),normal=angle(H,k)+Math.PI/2;
+  path([rad(hem,normal,25),rad(hem,normal+Math.PI,25)],"#d1dddf",3);
+  shoe(ankle,rot);
+ }
+ c.save();c.lineCap="round";c.lineJoin="round";
+ c.fillStyle="#12191e";c.fillRect(0,0,800,600);
+ const glow=c.createRadialGradient(359,291,4,359,291,435);
+ glow.addColorStop(0,"#25343d");glow.addColorStop(1,"#12191e");c.fillStyle=glow;c.fillRect(0,0,800,600);
+ for(let i=0;i<800;i+=40)path([[i,0],[i,600]],"#a7bcc00a",1);
+ for(let i=0;i<600;i+=40)path([[0,i],[800,i]],"#a7bcc00a",1);
+ path([[52,558],[748,558]],"#6a81894a",1);
+ c.fillStyle="#070d1173";c.beginPath();c.ellipse(398,554,310,10,0,0,tau);c.fill();
+ const hand=bike?[503,193]:press?[302,411]:[326,382];
+ if(bike){
+  beam([224,541],[568,541]);beam([261,541],crank);beam([560,541],[505,230],22);
+  beam(crank,[519,321],32);beam([289,288],[333,538]);beam([304,361],crank,30);
+  pad([253,294],[331,294],17);beam([504,235],hand);
+  pad([470,216],[517,184],13);
+  hub([506,450],71);ring([506,450],56,"#586b72",2);
+  beam(crank,back.pedal,10);path([off(back.pedal,-18,5),off(back.pedal,18,5)],"#939fa6",9);
+ }else{
+  beam([132,540],[667,540],22);beam([197,540],off(H,-26,36),26);
+  beam([335,540],off(H,16,38),24);
+  pad(off(H,-31,32),off(S,-39,-11),36);
+  pad(off(H,-33,46),off(H,press?60:113,41),20);
+  if(press){
+   beam([368,531],[368,467]);beam([662,531],[662,467]);
+   beam([363,471],[673,471],26);beam([372,453],[671,453],9);
+   const x=front.ankle[0]+32;
+   beam([x+32,463],[x+32,280],25);beam([x+30,440],[x+85,465]);
+   pad([x,250],[x,404],20);
+   for(let i=0;i<12;i++)path([[x-5,251+i*13],[x+3,251+i*13]],"#718189",3);
+   hub([x+31,315],28);hub([x+31,462],15);
+   path([[496,213],[573,213]],"#a8bfca70",2,[4,6]);
+  }else{
+   beam([208,541],[208,184],16);beam([148,541],[148,184],16);
+   beam([148,185],[208,185],18);
+   for(let j=0;j<11;j++)path([[150,510-j*14],[204,510-j*14]],"#33424b",11);
+   path([[149,348-36*u],[205,348-36*u]],"#71818a",14);
+   beam([385,535],pivot,19);hub(pivot,36);
+   ring(pivot,146,"#c1ff4870",2,curl?.46:.64,curl?1.85:1.55);
+   for(const z of curl?[.46,1.85]:[.64,1.55])path([rad(pivot,z,136),rad(pivot,z,155)],"#b2c6cd",2);
+  }
+  beam(off(hand,-68,20),off(hand,23,0),11);pad(off(hand,-17,3),off(hand,22,-2),13);
+ }
+ c.save();c.globalAlpha=.48;leg(back);c.restore();
+ if(bike){hub(crank,46);beam(crank,front.pedal,12);path([off(front.pedal,-19,6),off(front.pedal,19,6)],"#909fa6",10)}
+ // Upper body remains supported, independent of the knee motion.
+ const head=off(S,bike?25:6,bike?-53:-58);
+ limb(S,off(head,-6,14),17,14,skin);
+ limb(H,S,29,35,["#dde5e6","#a9b8bf","#6b7b85","#43545f"],5);
+ path([off(H,-14,-12),off(S,-18,36)],"#5b727e",4);
+ limb(off(head,-5,-10),off(head,2,11),24,20,skin);
+ path([off(head,17,-8),off(head,26,3),off(head,18,5)],"#c1ccce",5);
+ c.fillStyle="#35454d";c.beginPath();c.moveTo(...off(head,-27,5));
+ c.bezierCurveTo(...off(head,-42,-39),...off(head,9,-46),...off(head,23,-24));
+ c.lineTo(...off(head,19,-17));c.lineTo(...off(head,-4,-12));c.lineTo(...off(head,-9,6));c.fill();
+ dot(off(head,-6,2),6,"#a2b2b9");path([off(head,11,-6),off(head,17,-6)],"#31424a",2);
+ leg(front);
+ const elbow=bike?[423,210]:press?[216,319]:[263,276];
+ limb(S,elbow,21,13,skin,3);limb(S,between(S,elbow,.49),25,22,kit);
+ limb(elbow,hand,14,9,skin,4);limb(hand,off(hand,12,3),11,9,skin);
+ if(machine){
+  const support=rad(pivot,a,119),roller=rad(support,a+(curl?1:-1)*Math.PI/2,34);
+  beam(pivot,roller,12);hub(roller,22);
+  if(curl)pad([379,276],[406,277],31);
+ }
+ const k=front.k;
+ dot(k,26,"#c1ff4825");ring(k,24,lime,2.8);dot(k,7,lime);
+ if(machine)ring(k,14,"#15241e",2);
+ const anchor=bike?H:k;
+ const label=bike?"Таз неподвижен":press?"Без дожима":curl?"Ось у колена":"До ограничителя";
+ const guide=bike?[[H[0]-26,H[1]-12],[192,194],[53,194]]:
+   [[anchor[0]+21,anchor[1]-18],[551,142],[747,142]];
+ path(guide,"#c1ff48ba",1.6);
+ if(bike)dot(guide[0],4,lime);
+ c.fillStyle=lime;c.font='600 20px "IBM Plex Sans",sans-serif';c.textBaseline="bottom";
+ c.textAlign=bike?"left":"right";c.fillText(label,bike?53:747,bike?184:132,192);
+ c.restore();
+}
 function renderMorning(){
  const r=store.get("rehab.morning",{})[isoOf(today0())],why=pauseReason();
  return '<details class="card" '+(r?'':'open')+'><summary><b>Утренняя проверка</b> · '+(r?'боль '+r.pain+'/10 · изменить':'до занятия')+'</summary>'+
@@ -1063,11 +1441,149 @@ const exerciseFocus={
  p7:"Разберите возврат в линию после подключения и удержание дистанции до соперника. Начните с известного маршрута без контакта. Для контакта нужен отдельный допуск.",
  p8:"С клубом сопоставьте нагрузку на фланге с личными данными до травмы. Согласуйте лимит игрового времени и оцените реакцию колена наутро."
 };
+// Side view. Distances are in a common 800 × 600 drawing space.
+function drawStandingFilm(ctx,id,t){
+ const lime="#c1ff48",tau=2*Math.PI;
+ const cycle=f=>.5-.5*Math.cos(tau*f);
+ const pulse=cycle(Math.max(0,(t-.2)/.8));
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ function path(points,color,width){
+   ctx.beginPath();
+   points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
+ }
+ function oval([x,y],rx,ry,color){
+   ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,tau);ctx.fill();
+ }
+ function polygon(points,color){
+   ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+   ctx.closePath();ctx.fillStyle=color;ctx.fill();
+ }
+ // Keep the lengths of both bones fixed between the two end points.
+ function joint(a,b,len,side){
+   const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;
+   const h=Math.sqrt(Math.max(0,len*len-d*d/4))*side;
+   return [a[0]+dx/2+h*dy/d,a[1]+dy/2-h*dx/d];
+ }
+ function limb(a,b,r,s,color,light){
+   const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+   const length=Math.hypot(b[1]-a[1],b[0]-a[0]);
+   ctx.save();ctx.translate(...a);ctx.rotate(ang);
+   const g=ctx.createLinearGradient(0,-r,0,r);
+   g.addColorStop(0,light);g.addColorStop(.36,color);g.addColorStop(1,"#34424c");
+   polygon([[0,-r],[length,-s],[length,s],[0,r]],g);
+   oval([0,0],r,r,g);oval([length,0],s,s,g);ctx.restore();
+ }
+ const g=ctx.createRadialGradient(400,265,20,400,265,450);
+ g.addColorStop(0,"#27343e");g.addColorStop(1,"#0e1318");ctx.fillStyle=g;ctx.fillRect(0,0,800,600);
+ for(let i=0;i<800;i+=50)path([[i,0],[i,600]],"#ffffff09",1);
+ for(let i=0;i<600;i+=50)path([[0,i],[800,i]],"#ffffff09",1);
+ path([[0,512],[800,512]],"#63717b",2);
+ oval([395,516],190,12,"#0006");
+ const walk=id==="walkRun"||id==="run"||id==="pool";
+ const jog=id==="run"||id==="walkRun"&&t>1/3&&t<2/3;
+ const stride=(id==="walkRun"?t*3+Math.max(0,Math.min(t-1/3,1/3))*3:t*(jog?5:3));
+ let hip=[370,280],near=[382,488],far=[356,488],lean=.06,tilt=0;
+ let label="КОЛЕНО",focus,hand=null;
+ if(walk){
+   const intensity=id==="walkRun"?smooth((t-1/3)*18)*smooth((2/3-t)*18):jog?1:0;
+   const foot=f=>{
+     f=f%1;
+     const ground=.61-.22*intensity;
+     const u=Math.max(0,(f-ground)/(1-ground));
+     const dx=f<=ground?1-2*f/ground:2*smooth(u)-1;
+     return [380+dx*(57+19*intensity),488-(26+54*intensity)*Math.sin(Math.PI*u)*(1+.36*Math.cos(Math.PI*u))];
+   };
+   near=foot(stride);far=foot(stride+.5);
+   hip=[380,283+intensity*9+(5+intensity*7)*Math.cos(2*tau*stride)];
+   lean=.07+intensity*.12;label=id==="pool"?"РОВНЫЙ ШАГ":"КОРОТКИЙ ШАГ";
+   for(let n=0;n<9;n++){
+     const x=n*110-110*(stride*2%1);
+     path([[x,548],[x+44,548]],"#aabcc955",4);
+   }
+ }else if(id==="guidedWalk"){
+   const a=smooth((t-.33)/.33),b=smooth((t-.66)/.34),c=smooth(t/.33);
+   near=[296+100*a,488-19*Math.sin(Math.PI*a)];
+   far=[268+122*b,488-22*Math.sin(Math.PI*b)];
+   hip=[285+103*(a+b)/2,287+4*pulse];lean=.09;
+   hand=[313+78*c,280-14*Math.sin(Math.PI*c)];
+   label="ДВЕ ОПОРЫ";focus=hand;
+   for(const offset of [-28,0]){
+     const x=hand[0]+offset,y=hand[1],base=x+41;
+     path([[x-10,y-83],[x,y],[base,y+228]],"#99aeba",8);
+     path([[x-23,y-83],[x+1,y-83]],"#c9d6dc",13);
+     path([[x-10,y],[x+22,y]],lime,9);
+     path([[base-3,y+228],[base+5,y+228]],"#899caa",11);
+   }
+ }else if(id==="calf"){
+   tilt=.46*pulse;
+   near=[427-45*Math.cos(tilt)+24*Math.sin(tilt),512-45*Math.sin(tilt)-24*Math.cos(tilt)];
+   far=[near[0]-25,near[1]];hip=[near[0]-12,near[1]-211];label="ПЯТКИ";focus=near;
+ }else if(id==="stepUp"){
+   const v=smooth((pulse-.13)/.87);
+   ctx.fillStyle="#45525b";ctx.fillRect(383,462,180,50);
+   path([[383,462],[563,462]],lime,4);
+   near=[425,438];far=[304+92*v,488-50*pulse-15*Math.sin(v*Math.PI)];
+   hip=[348+64*v,294-65*v];lean=.23-.14*v;label="ВСЯ СТОПА";focus=near;
+ }else if(id==="squat"||id==="land"){
+   const lift=id==="land"?Math.sin(Math.PI*Math.min(t/.33,1))*26:0;
+   const v=id==="land"?smooth((t-.29)/.19)*(1-smooth((t-.6)/.4)):pulse;
+   near=[385,488-lift];far=[354,488-lift];hip=[365-52*v,278+63*v-lift];
+   lean=.08+.46*v;label=id==="land"?"МЯГКАЯ ПОСАДКА":"КОНТРОЛЬ КОЛЕНА";
+ }else if(id==="balance"){
+   near=[404,488];far=[333,488];hip=[361+22*pulse,281];label="ТАЗ РОВНО";focus=hip;
+ }
+ const shoulder=[hip[0]+116*Math.sin(lean),hip[1]-116*Math.cos(lean)];
+ if(["calf","stepUp","balance","squat"].includes(id)){
+   hand=[id==="stepUp"?484:482,id==="stepUp"?194:215];
+   path([[hand[0]-35,508],[hand[0]-35,hand[1]],[hand[0]+110,hand[1]],[hand[0]+110,508]],"#657885",10);
+   path([[hand[0]-40,hand[1]],[hand[0]+116,hand[1]]],"#d6e0e3",9);
+ }
+ function leg(end,front){
+   const knee=joint(hip,end,109,1);
+   const dark=front?"#92a3b2":"#52626f",light=front?"#d9e3e9":"#788995";
+   limb(hip,knee,23,15,dark,light);limb(knee,end,15,8,dark,light);
+   const cuff=hip.map((x,i)=>x+(knee[i]-x)*.56);
+   limb(hip,cuff,27,22,front?"#283741":"#1c262e",front?"#657783":"#475866");
+   ctx.save();ctx.translate(...end);ctx.rotate(id==="calf"?tilt:0);
+   polygon([[-13,-6],[10,-6],[20,5],[42,12],[46,21],[-16,21]],front?"#d9e3e6":"#738492");
+   path([[-15,21],[42,21]],front?lime:"#84959e",5);
+   path([[7,3],[19,8]],"#354552",4);ctx.restore();
+   if(front){focus=focus||knee;path([hip,knee,end],lime+"99",2);oval(knee,6,6,lime)}
+ }
+ function arm(front){
+   const swing=walk?Math.cos(stride*tau)*(front?-1:1):0;
+   const end=hand||[shoulder[0]+(walk?24+swing*56:106),shoulder[1]+(walk?91-swing*24:15)];
+   const elbow=joint(shoulder,end,76,-1);
+   const c=front?"#bac9d3":"#65747e";
+   limb(shoulder,elbow,14,10,c,c);limb(elbow,end,10,7,c,c);oval(end,10,9,c);
+ }
+ if(!hand)arm(false);
+ leg(far,false);leg(near,true);
+ ctx.save();ctx.translate(...hip);ctx.rotate(lean);
+ const jersey=ctx.createLinearGradient(-31,0,32,0);
+ jersey.addColorStop(0,"#627b86");jersey.addColorStop(.5,"#d9e2e8");jersey.addColorStop(1,"#9aafb8");
+ limb([0,-112],[0,-146],14,13,"#acc2cd","#d9e2e8");
+ polygon([[-28,0],[-25,-55],[-35,-111],[-22,-131],[14,-132],[35,-97],[25,-47],[29,-2]],jersey);
+ path([[-22,-5],[24,-5]],lime,6);
+ oval([4,-164],26,32,"#ccd8dd");
+ polygon([[23,-172],[35,-155],[26,-153],[23,-138],[8,-136]],"#ccd8dd");
+ polygon([[-21,-150],[-24,-180],[-10,-196],[13,-197],[29,-185],[26,-176],[4,-180],[-9,-155]],"#455462");
+ ctx.restore();arm(true);
+ if(id==="pool"){
+   ctx.fillStyle="#3199b845";ctx.fillRect(0,234,800,278);
+   for(let x=0;x<800;x+=5)path([[x,234+4*Math.sin(x/23+tau*t*3)],[x+5,234+4*Math.sin((x+5)/23+tau*t*3)]],"#63ddf2",2);
+ }
+ const [x,y]=focus;
+ oval(focus,24+5*pulse,24+5*pulse,"#c1ff4822");oval(focus,7,7,lime);
+ path([[x,y],[195,y-44],[50,y-44]],lime,2);
+ ctx.fillStyle=lime;ctx.font="bold 22px Arial";ctx.fillText(label,50,y-58,210);
+}
 function exerciseCards(ids,expanded=false){
  return ids.map(id=>{
    const [name,place,tip,easy]=MOVES[id];
    return '<details class="drill" '+(expanded?'open':'')+'><summary><b>'+esc(name)+'</b></summary>'+
-    '<p class="muted">'+esc(place)+'</p><p>'+esc(tip)+'</p><p><b>Если трудно. </b>'+esc(easy)+'</p></details>';
+    '<p class="muted">'+esc(place)+'</p>'+filmButton(id)+'<p>'+esc(tip)+'</p><p><b>Если трудно. </b>'+esc(easy)+'</p></details>';
  }).join("");
 }
 function renderLfkIdeas(p,plan,today){
@@ -1139,7 +1655,7 @@ function renderPlan(p){
  '<form class="f" id="rx" data-stage="'+p.id+'">'+moves.map((id,j)=>{
  const [name,place]=MOVES[id],x=plan?.items.find(v=>v.id===id);
  const heading=!j||MOVES[moves[j-1]][1]!==place?'<h3 class="wide rx-group">'+place+'</h3>':'';
- return heading+'<div class="wide rx-item"><label class="inline"><input type="checkbox" name="move" value="'+id+'" '+(x?'checked':'')+'>'+esc(name)+'</label><details><summary>Техника выполнения</summary><p>'+esc(MOVES[id][2])+'</p></details><fieldset '+(x?'':'disabled hidden')+'><legend>Назначение</legend><div class="row">'+
+ return heading+'<div class="wide rx-item"><label class="inline"><input type="checkbox" name="move" value="'+id+'" '+(x?'checked':'')+'>'+esc(name)+'</label><details><summary>Техника выполнения</summary>'+filmButton(id)+'<p>'+esc(MOVES[id][2])+'</p></details><fieldset '+(x?'':'disabled hidden')+'><legend>Назначение</legend><div class="row">'+
  slots.map((s,i)=>s.split(" ").includes(id)?'<label class="inline"><input type="checkbox" name="day" value="'+i+'" '+(x?.days.includes(i)?'checked':'')+'>'+DAYS[i]+'</label>':'').join("")+
  '</div><div class="rx-grid"><label>Подходы<input type="number" name="sets" min="1" max="99" required value="'+(x?.sets??'')+'"></label><label>Отдых, сек<input type="number" name="rest" min="0" max="3600" required value="'+(x?.rest??'')+'"></label></div>'+
  '<label>На один подход<input name="dose" required pattern=".*\\S.*" maxlength="160" placeholder="Повторы, темп и ограничения" value="'+esc(x?.dose||"")+'"></label>'+
@@ -1339,15 +1855,19 @@ function renderToday(){
  const protection=renderProtection();
  const pending=plan&&!expired&&!protocolIssue()&&!missingInfo(p)&&!reviewReason(p)&&pauseReason()==="Заполните утреннюю проверку.";
  const scheduled=pending?scheduledItems(p,plan,i):[];
- let html=(hasProtocol()?"":protection)+'<div class="card"><p class="muted">'+DAYS[i]+' · '+fmt(today0())+' · '+esc(p.name)+'</p><h2>'+(rest?"Отдых":"План на сегодня")+'</h2>'+
- (scheduled.length?'<p>Перед началом заполните утреннюю проверку.</p>'+exerciseDoseList(scheduled):'<p>'+summary+'</p>')+
+ const preview=weeklyPreview(p,plan,today);
+ const showDraft=!!preview&&(!plan||expired);
+ let html=showDraft?preview:"";
+ html+='<div class="card"><p class="muted">'+DAYS[i]+' · '+fmt(today0())+' · '+esc(p.name)+'</p><h2>'+(rest?"Отдых":showDraft?"Ограничения и приёмы":"План на сегодня")+'</h2>'+
+ (scheduled.length?'<p>Перед началом заполните утреннюю проверку.</p>'+exerciseDoseList(scheduled):showDraft?"":'<p>'+summary+'</p>')+
  (hasProtocol()&&day>=0&&day<42?'<div class="alert"><b>'+esc(braceRecord()||"Сверьте настройки ортеза")+'</b>'+esc(dischargeLimit().extension)+' '+esc(dischargeLimit().weight)+'</div>':'')+
  visits.map(v=>'<div class="alert"><b>Приём · '+esc(v.time)+'</b>'+esc(v.title)+'</div>').join("")+
  '<div class="row"><a href="#log">Дневник и календарь</a><a href="#info">Назначения</a></div></div>';
- html+=weeklyPreview(p,plan,today);
- html+=renderMorning();
  html+=renderSession(p,items);
- if(hasProtocol())html+=protection;
+ if(!showDraft)html+=preview;
+ html+=filmBanner();
+ html+=renderMorning();
+ html+=protection;
  if(trainingWeek[p.id]&&(!plan||expired)&&!rest)html+='<details class="card"><summary>Техника и другие варианты</summary>'+renderLfkIdeas(p,plan,today)+'</details>';
  html+='<button type="button" class="council-entry" data-council="open">'+
  '<svg class="council-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8" r="4"/><circle cx="6" cy="13" r="3"/><circle cx="26" cy="13" r="3"/><path d="M1 23v-1a5 5 0 0 1 7-4.6M31 23v-1a5 5 0 0 0-7-4.6M8 27v-3a8 8 0 0 1 16 0v3M16 20v6m-3-3h6"/></svg>'+
@@ -1367,7 +1887,7 @@ function renderToday(){
 /* ---------- вкладка «Все этапы» ---------- */
 function renderPhases(){
   const cur=phaseFor(dayIndex());
-  return '<div class="notice">Сроки после первых шести недель служат ориентирами для обсуждения с клубом. Здесь собраны примеры для обсуждения со специалистом. Ваш план на день находится во вкладке «Сегодня».</div>'+timeline(cur)+PHASES.map(p=>{
+  return filmBanner()+'<div class="notice">Сроки после первых шести недель служат ориентирами для обсуждения с клубом. Здесь собраны примеры для обсуждения со специалистом. Ваш план на день находится во вкладке «Сегодня».</div>'+timeline(cur)+PHASES.map(p=>{
     const now=p===cur;
     let h='<details class="phase"'+(now?' open':'')+'><summary>'+esc(p.name)+(now?'<span class="pill">сейчас</span>':'')+'<span class="dt">'+esc(phaseDates(p))+'</span></summary><div class="body">';
     h+='<h3>Цели</h3>'+list(p.goals);
@@ -1717,6 +2237,385 @@ document.addEventListener("submit",e=>{
   f.closest("#field-card").outerHTML=fieldCard(p,true);
 });
 
+function drawPitchFilm(ctx,id,t){
+  const c=ctx,lime="#c1ff48",ice="#a5dbff",white="#edf8f5";
+  const phases={
+    flankPass:["Передача партнёра","Приём у боковой линии","Возврат внутренней стороной стопы"],
+    overlap:["Пас внутрь поля","Забегание и ответный пас","Возврат по широкой дуге"],
+    crossBall:["Подход к мячу","Навес с фланга","Приём в отмеченной зоне"],
+    defend:["Повторяйте смещение партнёра","Смена стороны без контакта","Вернитесь, сохраняя дистанцию"],
+    cone:["Подход к первому конусу","Плавный поворот между конусами","Выход из поворота"],
+    brake:["Движение по прямой","Постепенно укорачивайте шаг","Остановка перед линией"],
+    ball:["Пас с места","Ответная передача","Контроль мяча без контакта"],
+    team:["Открывание под пас","Передача партнёру","Продолжение через третьего игрока"],
+    game:["Согласованный игровой отрезок","Сигнал к замене","Выход с поля и замена"]
+  };
+  const time=Math.max(0,Math.min(3,t*3)),phase=Math.min(2,Math.floor(time));
+  const unit=x=>Math.max(0,Math.min(1,x));
+  const progress=(a,b)=>unit((time-a)/(b-a));
+  const ease=x=>x*x*(3-2*x);
+  const step=(a,b)=>ease(progress(a,b));
+  const mix=([x,y],[u,v],k)=>[x+(u-x)*k,y+(v-y)*k];
+  const arc=(a,b,d,k)=>mix(mix(a,b,k),mix(b,d,k),k);
+  const path=(pts,color,width=2,dash=[])=>{
+    c.beginPath();c.moveTo(...pts[0]);for(const p of pts.slice(1))c.lineTo(...p);
+    c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;c.stroke();c.setLineDash([]);
+  };
+  const dot=(x,y,r,fill,stroke,w=1.5)=>{
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+    if(fill){c.fillStyle=fill;c.fill()}
+    if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}
+  };
+  const route=(fn,k,color=lime)=>{
+    const points=n=>Array.from({length:33},(_,i)=>fn(n*i/32));
+    path(points(1),color+"93",2.5,[7,9]);
+    if(k>0)path(points(k),color+"bf",3);
+    const [x,y]=fn(1),[u,v]=fn(.96),a=Math.atan2(y-v,x-u);
+    c.save();c.translate(x,y);c.rotate(a);path([[-12,-7],[0,0],[-12,7]],color,3);c.restore();
+    return fn(k);
+  };
+  function player([x,y],color=lime,angle=0){
+    c.save();c.translate(x,y);c.rotate(angle);
+    dot(0,0,23,color+"17",color+"50");
+    dot(2,5,17,"#0007");
+    const g=c.createRadialGradient(-6,-8,1,0,0,18);
+    g.addColorStop(0,white);g.addColorStop(.45,color);g.addColorStop(1,color===lime?"#6fa220":"#4989b4");
+    dot(0,0,16.5,g,color,1.3);
+    path([[9,-5],[12,0],[9,5]],"#102217",2.6);
+    dot(-3,1,7,"#101b25");dot(-5,-1,4.5,"#334441");
+    c.restore();
+  }
+  function football([x,y],z=0){
+    dot(x+2,y+4,9+z*.05,"#0007");
+    c.save();c.translate(x,y-z);c.scale(1+z/120,1+z/120);c.rotate(time*6);
+    dot(0,0,9,"#fff","#132024",1.5);dot(0,0,3.4,"#19272c");
+    for(let i=0;i<5;i++){c.rotate(Math.PI*2/5);dot(7,0,1.8,"#24343a")}
+    c.restore();
+  }
+  function pass(a,b,k,height=0){
+    const flight=s=>{const [x,y]=mix(a,b,s);return [x,y-4*height*s*(1-s)]};
+    const points=(from,to)=>Array.from({length:25},(_,i)=>flight(from+(to-from)*i/24));
+    path(points(k,1),"#edf8f597",2,[5,8]);
+    if(k>0&&k<1){
+      path(points(Math.max(0,k-.32),k),white+"35",8);
+      path(points(Math.max(0,k-.18),k),white+"d9",2.5);
+    }
+    football(mix(a,b,k),height*4*k*(1-k));
+  }
+  function cone([x,y]){
+    dot(x+2,y+4,12,"#0005");dot(x,y,11,"#fa8b42","#ffd194");
+    dot(x,y-1,6,"#fff2d1");dot(x,y-2,3,"#eb7830");
+  }
+  c.save();c.lineCap="round";c.lineJoin="round";
+  c.fillStyle="#10181b";c.fillRect(0,0,800,600);
+  const turf=c.createLinearGradient(0,52,0,504);
+  turf.addColorStop(0,"#1b302d");turf.addColorStop(.54,"#203732");turf.addColorStop(1,"#152824");
+  c.fillStyle=turf;c.fillRect(16,24,768,508);
+  c.fillStyle="#effff906";for(let x=37;x<763;x+=121)c.fillRect(x,24,60.5,508);
+  const chalk="#dceddf58";
+  c.strokeStyle=chalk;c.lineWidth=1.8;c.strokeRect(37,52,726,452);
+  path([[400,52],[400,504]],chalk,1.8);dot(400,278,65,null,chalk,1.8);dot(400,278,3,chalk);
+  for(const sign of [1,-1]){
+    c.save();c.translate(400-363*sign,278);c.scale(sign,1);
+    c.strokeStyle=chalk;c.lineWidth=1.8;
+    c.strokeRect(0,-130,110,260);c.strokeRect(0,-60,38,120);c.strokeRect(-14,-29,14,58);
+    dot(75,0,3,chalk);c.beginPath();c.arc(75,0,62,-.97,.97);c.stroke();
+    c.restore();
+  }
+  switch(id){
+    case "flankPass":{
+      const foot=arc([550,145],[564,81],[590,100],step(.3,1));
+      player([204,112],ice);player([foot[0]+28,foot[1]],lime,Math.PI);
+      if(phase===0)pass([232,112],[590,100],step(.12,1));
+      else if(phase===1)football([590,100+12*Math.sin(Math.PI*step(1,2))]);
+      else pass([590,100],[232,112],step(2.06,2.88));
+      break;
+    }
+    case "overlap":{
+      const start=[188,162],end=[625,119],k=step(.52,1.93);
+      const wide=s=>arc(start,[345,22],end,s),back=s=>arc(end,[685,457],start,s);
+      const pos=phase===2?route(back,step(2,3)):route(wide,k);
+      player([361,265],ice,-.5);player(pos,lime,phase===2?Math.PI:0);
+      if(time<1.22)pass([215,174],[364,237],step(.08,.65));
+      else if(time<2)pass([364,237],[605,139],step(1.22,1.89));
+      else football([pos[0]-20,pos[1]+20]);
+      break;
+    }
+    case "crossBall":{
+      const target=[616,336],start=[458,115];
+      c.fillStyle=lime+"14";c.fillRect(559,284,125,107);
+      path([[559,284],[684,284],[684,391],[559,391],[559,284]],lime+"99",2,[6,7]);
+      const a=route(s=>mix([215,135],[430,103],s),step(0,.91));
+      player(a,lime,.65);
+      player(mix([502,423],[592,354],step(.82,2.08)),ice,-.6);
+      if(phase<2)pass(start,target,step(1,2),115);else football(mix(target,[619,346],step(2,2.4)));
+      break;
+    }
+    case "defend":{
+      const corners=[[159,147],[641,147],[641,409],[159,409]];
+      path([...corners,corners[0]],"#ffffff65",2,[6,10]);corners.forEach(cone);
+      const shift=q=>400+190*ease(unit(q))-380*ease(unit(q-1))+190*ease(unit(q-2));
+      const top=[shift(time),208],bottom=[shift(time-.07),350];
+      path([top,bottom],white+"80",2,[4,7]);
+      path([[210,350],[590,350]],lime+"90",2,[6,8]);
+      player(top,ice,Math.PI/2);player(bottom,lime,-Math.PI/2);
+      break;
+    }
+    case "cone":{
+      [[161,407],[349,156],[496,230],[638,414]].forEach(cone);
+      const curve=s=>s<.5?arc([135,368],[353,134],[405,231],s*2):arc([405,231],[457,328],[663,374],2*s-1);
+      const k=step(0,3),pos=route(curve,k),to=curve(k+.01);
+      player(pos,lime,Math.atan2(to[1]-pos[1],to[0]-pos[0]));
+      break;
+    }
+    case "brake":{
+      const line=648;
+      path([[line,194],[line,362]],white,3);[[line,194],[line,362]].forEach(cone);
+      const x=time<1?140+315*time:455+157.5*(1-(1-progress(1,2))**2);
+      for(const mark of [180,244,308,372,436,490,534,568,593])path([[mark,316],[mark,325]],mark<=x?lime:"#ffffff63",3);
+      player(route(k=>[140+472.5*k,278],(x-140)/472.5));
+      break;
+    }
+    case "ball":{
+      const left=[289,278],right=[511,278];
+      [[217,211],[583,211],[217,345],[583,345]].forEach(cone);
+      player([260,278]);player([540,278],ice,Math.PI);
+      if(phase===0)pass(left,right,step(.14,.89));
+      else if(phase===1)pass(right,left,step(1.16,2));
+      else football([289,278+12*Math.sin(Math.PI*2*step(2,3))]);
+      break;
+    }
+    case "team":{
+      const a=[230,362],b=[510,160],d=[610,369];
+      const pos=route(s=>arc([325,230],[410,142],b,s),step(0,.89));
+      path([a,b,d,a],"#cae4ff64",2,[7,9]);
+      player(a,ice,-.6);player(pos,lime,1.3);player(d,ice,Math.PI);
+      if(phase===0)pass([252,344],[487,177],step(.38,1));
+      else if(phase===1)pass([487,177],[597,343],step(1.14,1.92));
+      else pass([597,343],[252,344],step(2.08,2.95));
+      break;
+    }
+    case "game":{
+      const k=step(1.28,2.39),enter=step(2.4,3);
+      const pos=route(s=>arc([288,343],[373,376],[389,510],s),k);
+      player(pos,lime,Math.PI/2);player(mix([451,509],[473,393],enter),ice,-Math.PI/2);
+      player([224,144],ice);player([579,207],ice,Math.PI);
+      pass([250,149],[551,202],step(.02,.98));
+      if(time>=1){
+        c.save();c.translate(175,0);
+        c.fillStyle="#0d151a";c.fillRect(333,441,114,46);
+        path([[356,451],[356,477],[345,466],[356,477],[367,466]],lime,3);
+        path([[424,477],[424,451],[413,462],[424,451],[435,462]],ice,3);
+        c.restore();
+      }
+      break;
+    }
+  }
+  c.fillStyle=white;c.font='600 23px "IBM Plex Sans",sans-serif';c.textAlign="center";c.textBaseline="middle";
+  c.fillText(phases[id]?.[phase]||"",400,561,750);
+  for(let i=0;i<3;i++){
+    const x=315+i*60;path([[x,586],[x+50,586]],"#43534d",3);
+    if(time>i)path([[x,586],[x+50*unit(time-i),586]],lime,3);
+  }
+  c.restore();
+}
+const filmGroups=[
+ ["Дома и на ЛФК",["homeAnkle","homeGlute","guidedAnkle","guidedGlute","guidedThigh","guidedMotion","guidedWalk","slide"]],
+ ["Сила и контроль",["core","bridge","squat","stepUp","calf","balance","press","hamCurl","kneeMachine","bike","pool"]],
+ ["Бег и торможение",["walkRun","run","land","brake","cone"]],
+ ["Футбол",["ball","flankPass","overlap","crossBall","defend","team","game"]]
+];
+const filmCues={
+ homeAnkle:["Поддержка под ногой","Носок плавно к себе","От себя и обратно"],
+ homeGlute:["Таз лежит на мате","Мягко напрягите ягодицы","Расслабьте мышцы"],
+ guidedAnkle:["Инструктор проверяет опору","Движется только стопа","Вернитесь без рывка"],
+ guidedGlute:["Проверьте положение таза","Без давления пяткой","Расслабьте ягодицы"],
+ guidedThigh:["Сохраните назначенный угол","Напрягите переднюю часть бедра","Расслабьте бедро"],
+ guidedMotion:["Сверьте оба ограничителя","Сгибание с поддержкой","Возврат в разрешённое положение"],
+ guidedWalk:["Переставьте оба костыля","Шаг оперированной ногой","Перенесите вторую ногу"],
+ slide:["Пятка на поверхности","Ведите пятку к себе","Плавно верните пятку"],
+ core:["Плечи на опоре","Выдох и лёгкий наклон таза","Верните таз в исходное положение"],
+ bridge:["Обе стопы на полу","Подъём без прогиба в пояснице","Плавно опустите таз"],
+ squat:["Стопы на полу","Таз назад, колено вдоль стопы","Встаньте без рывка"],
+ stepUp:["Вся стопа на ступени","Подъём без перекоса таза","Подконтрольный спуск"],
+ calf:["Держитесь за опору","Обе пятки вверх","Опускайтесь медленно"],
+ balance:["Рука у опоры","Сохраняйте таз ровным","Контролируйте опору"],
+ press:["Сверьте настройку упоров","Плавное давление на платформу","Сохраняйте контакт всей стопы"],
+ hamCurl:["Ось тренажёра на уровне колена","Плавное сгибание ног","Контролируйте возврат"],
+ kneeMachine:["Проверьте диапазон с инструктором","Разгибание в заданных пределах","Медленно опустите валик"],
+ bike:["Проверьте высоту сиденья","Педали движутся плавно","Таз остаётся ровным"],
+ pool:["Только после заживления раны","Ровные короткие шаги","Сохраняйте вертикальное положение"],
+ walkRun:["Шаг по прямой","Плавный переход на лёгкий бег","Возврат к ходьбе"],
+ run:["Лёгкий бег по прямой","Ровный ритм шагов","Остановка при хромоте"],
+ land:["Только после допуска к прыжкам","Амортизация двумя ногами","Восстановите равновесие"],
+ brake:["Участок разгона","Зона торможения","Контроль остановки"],
+ cone:["Маршрут известен заранее","Без разворота на фиксированной стопе","Сохраняйте равновесие"],
+ ball:["Лайм — игрок, белый — мяч","Смотрите на партнёра","Без контакта"],
+ flankPass:["Подготовьте опору","Смягчите приём","Точный пас низом"],
+ overlap:["Пас партнёру","Движение снаружи","Восстановите позицию"],
+ crossBall:["Только после допуска к навесам","Контролируйте опорную ногу","Завершите движение свободно"],
+ defend:["Сохраняйте дистанцию","Без отбора мяча","Повторите путь партнёра"],
+ team:["Без контакта","Передача в свободную зону","Смена позиции"],
+ game:["Лимит определяет врач клуба","Проверьте сигнал штаба","Соблюдайте лимит времени"]
+};
+const filmRenderers=new Map();
+for(const [draw,ids] of [
+ [drawMatFilm,"homeAnkle homeGlute guidedAnkle guidedGlute guidedThigh guidedMotion slide bridge core"],
+ [drawStandingFilm,"calf stepUp walkRun guidedWalk squat pool balance run land"],
+ [drawMachineFilm,"hamCurl kneeMachine press bike"],
+ [drawPitchFilm,"flankPass overlap crossBall defend cone brake ball team game"]
+])for(const id of ids.split(" "))filmRenderers.set(id,draw);
+const fullFilmPath="technique-v9.mp4";
+function filmBanner(){
+ return '<button type="button" class="film-banner" data-film="library"><span class="film-cover"></span><span><strong>Видеотека</strong><small>'+filmRenderers.size+' разбор · техника движений</small></span></button>';
+}
+function filmButton(id){
+ return filmRenderers.has(id)?'<button type="button" class="film-open" data-film="'+id+'" aria-label="Посмотреть технику · '+esc(MOVES[id][0])+'">Техника</button>':"";
+}
+function filmFrame(canvas,id,t,zoom=false){
+ const ctx=canvas.getContext("2d");
+ const renderer=filmRenderers.get(id);
+ ctx.save();
+ ctx.scale(canvas.width/800,canvas.height/600);
+ if(zoom){
+   const [x,y]=id.endsWith("Ankle")||id==="slide"?[555,360]:renderer===drawMatFilm?[425,350]:renderer===drawStandingFilm?[390,371]:[432,324];
+   ctx.translate(400,300);ctx.scale(1.65,1.65);ctx.translate(-x,-y);
+ }
+ renderer(ctx,id,t);
+ ctx.restore();
+}
+const filmWindow=document.getElementById("film-dialog");
+const filmHeader=back=>'<header class="film-bar"><b>ТЕХНИКА</b>'+(back?'<button type="button" data-action="library">Все видео</button>':'')+'<button type="button" data-action="close" aria-label="Закрыть" class="film-x">×</button></header>';
+let filmState=null,filmRequest=0,filmSpeech=null;
+function stopFilmVoice(){
+ if(filmSpeech){filmSpeech.onend=filmSpeech.onerror=null;window.speechSynthesis.cancel();filmSpeech=null}
+ const b=filmWindow.querySelector('[data-action="voice"]');
+ if(b){b.textContent="Озвучить";b.setAttribute("aria-pressed","false")}
+}
+function stopFilm(){
+ cancelAnimationFrame(filmRequest);stopFilmVoice();filmState=null;
+}
+function displayFilmDialog(){
+ if(!filmWindow.open)filmWindow.showModal();
+ filmWindow.scrollTop=0;
+ filmWindow.querySelector(".film-x").focus({preventScroll:true});
+}
+function filmLibrary(){
+ stopFilm();
+ filmWindow.innerHTML=filmHeader(false)+'<div class="film-pad"><h2>Видеотека</h2><p>Выберите движение. Выполняйте только согласованные упражнения.</p><a href="'+fullFilmPath+'" target="_blank" rel="noopener noreferrer">Все 31 разбора одним видео · 4:39 ↗</a><input type="search" placeholder="Найти упражнение" aria-label="Поиск упражнений">'+
+ filmGroups.map(([title,ids])=>'<section><h3>'+title+'</h3>'+ids.map(id=>'<button type="button" class="film-row" data-film="'+id+'"><canvas width="184" height="138" aria-hidden="true"></canvas><span>'+esc(MOVES[id][0])+'</span></button>').join("")+'</section>').join("")+
+ '<p hidden role="status">Совпадений нет. Попробуйте другое название.</p></div>';
+ displayFilmDialog();
+ for(const row of filmWindow.querySelectorAll(".film-row"))filmFrame(row.querySelector("canvas"),row.dataset.film,.57);
+ const input=filmWindow.querySelector("input");
+ input.oninput=()=>{
+   const term=input.value.toLocaleLowerCase("ru").trim().replaceAll("ё","е");
+   let count=0;
+   for(const section of filmWindow.querySelectorAll("section")){
+     let n=0;
+     for(const row of section.querySelectorAll(".film-row")){
+       const visible=row.textContent.toLowerCase().replaceAll("ё","е").includes(term);
+       row.style.display=visible?"":"none";if(visible)n++;
+     }
+     section.hidden=n===0;count+=n;
+   }
+   filmWindow.querySelector('[role="status"]').hidden=count!==0;
+ };
+}
+function paintFilm(){
+ const s=filmState,phase=Math.min(2,Math.floor(s.time/3000));
+ filmFrame(s.canvas,s.id,s.time/9000,s.zoom);
+ s.track.value=s.time;
+ s.track.setAttribute("aria-valuetext",(s.time/1000).toFixed(1)+" сек из 9");
+ if(s.phase!==phase){
+   s.cue.innerHTML='<span>0'+(phase+1)+' / 03</span>'+esc(filmCues[s.id][phase]);
+   s.phase=phase;
+ }
+}
+function advanceFilm(now){
+ const s=filmState;
+ if(!s||!s.running||!filmWindow.open)return;
+ if(s.last!==null)s.time+=Math.min(100,now-s.last)*s.speed;
+ if(s.time>=9000){
+   if(s.queue.length>1){
+     if(s.index+1<s.queue.length)openFilm(s.queue[s.index+1],s.queue,s.index+1,s.speed);
+     else{ s.time=9000;paintFilm();playFilm(false);s.play.textContent="Ещё раз" }
+     return;
+   }
+   s.time%=9000;
+ }
+ s.last=now;paintFilm();filmRequest=requestAnimationFrame(advanceFilm);
+}
+function playFilm(running){
+ const s=filmState;
+ cancelAnimationFrame(filmRequest);
+ s.running=running;s.last=null;
+ s.play.textContent=running?"Пауза":"Смотреть";
+ if(running)filmRequest=requestAnimationFrame(advanceFilm);
+}
+function openFilm(id,queue=[id],index=0,speed=1){
+ if(!filmRenderers.has(id))return;
+ stopFilm();
+ const [name,place,tip,easy]=MOVES[id],pitch=filmRenderers.get(id)===drawPitchFilm;
+ const start=9*filmGroups.flatMap(group=>group[1]).indexOf(id);
+ const link=planFor(phaseFor(dayIndex()))?.items.find(x=>x.id===id)?.link;
+ const voice=window.speechSynthesis&&window.SpeechSynthesisUtterance;
+ const control=(action,title,attrs="")=>'<button type="button" data-action="'+action+'" '+attrs+'>'+title+'</button>';
+ filmWindow.innerHTML=filmHeader(true)+'<div class="film-grid"><div class="film-screen"><canvas width="1000" height="750" role="img" aria-label="'+esc(name)+'"></canvas><div class="film-cue"></div></div>'+
+ '<div class="film-pad"><h2>'+esc(name)+'</h2><small>'+(queue.length>1?(index+1)+' из '+queue.length+' · ':'')+esc(place)+' · '+(pitch?'Тактическая схема':'Схема движения')+' · 9 сек</small>'+
+ '<input class="film-track" aria-label="Позиция видео" type="range" min="0" max="9000" step="1" value="0">'+
+ '<div class="film-control">'+control("play","Смотреть",'class="major"')+control("slow","0,5×",'aria-pressed="false" aria-label="Замедлить вдвое"')+control("reset","↺",'aria-label="С начала"')+'</div>'+
+ '<div class="film-control">'+(pitch?'':control("zoom","Крупнее",'aria-pressed="false"'))+(voice?control("voice","Озвучить",'aria-pressed="false"'):'')+'</div>'+
+ '<small role="status"></small><p>'+esc(tip)+'</p><p class="film-warning">'+esc(easy)+'</p>'+
+ (link&&/^https:\/\//i.test(link)?'<p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Видео от специалиста ↗</a></p>':'')+
+ '<small>Темп показа условный. Объём, опору и диапазон движения определяет ваш специалист.</small>'+
+ '<a href="'+fullFilmPath+'#t='+start+','+(start+9)+'" target="_blank" rel="noopener noreferrer">Открыть фрагмент в MP4 ↗</a></div></div>';
+ const find=selector=>filmWindow.querySelector(selector);
+ filmState={id,queue,index,canvas:find("canvas"),cue:find(".film-cue"),play:find(".major"),track:find(".film-track"),time:0,speed,zoom:false,phase:-1};
+ find('[data-action="slow"]').setAttribute("aria-pressed",String(speed===.5));
+ filmState.track.oninput=e=>{playFilm(false);filmState.time=Number(e.target.value);paintFilm()};
+ displayFilmDialog();paintFilm();playFilm(index>0||!matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function speakFilm(){
+ if(filmSpeech){stopFilmVoice();return}
+ const b=filmWindow.querySelector('[data-action="voice"]'),[name,,tip,easy]=MOVES[filmState.id];
+ const speech=new SpeechSynthesisUtterance(name+". "+tip+" "+easy);
+ speech.lang="ru-RU";speech.rate=.93;
+ const local=window.speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith("ru"));
+ if(local)speech.voice=local;
+ filmSpeech=speech;b.textContent="Остановить голос";b.setAttribute("aria-pressed","true");
+ const finish=()=>{if(filmSpeech===speech){filmSpeech=null;b.textContent="Озвучить";b.setAttribute("aria-pressed","false")}};
+ speech.onend=finish;
+ speech.onerror=()=>{finish();const status=filmWindow.querySelector('[role="status"]');if(status)status.textContent="Озвучка недоступна. Инструкция приведена ниже."};
+ window.speechSynthesis.speak(speech);
+}
+document.addEventListener("click",e=>{
+ const reel=e.target.closest("[data-reel]");
+ if(reel){
+   const queue=reel.dataset.reel.split(" ").filter(id=>filmRenderers.has(id));
+   if(queue.length)openFilm(queue[0],queue);
+   return;
+ }
+ const trigger=e.target.closest("[data-film]");
+ if(trigger){trigger.dataset.film==="library"?filmLibrary():openFilm(trigger.dataset.film);return}
+ const b=e.target.closest("#film-dialog [data-action]");
+ if(!b)return;
+ const s=filmState;
+ switch(b.dataset.action){
+   case "close":filmWindow.close();stopFilm();break;
+   case "library":filmLibrary();break;
+   case "voice":speakFilm();break;
+   case "play":
+     if(s.time===9000&&s.index===s.queue.length-1)openFilm(s.queue[0],s.queue,0,s.speed);
+     else playFilm(!s.running);
+     break;
+   case "reset":s.time=0;paintFilm();playFilm(true);break;
+   case "slow":s.speed=s.speed===1?.5:1;b.setAttribute("aria-pressed",String(s.speed===.5));break;
+   case "zoom":s.zoom=!s.zoom;b.setAttribute("aria-pressed",String(s.zoom));paintFilm();break;
+ }
+});
+filmWindow.addEventListener("close",()=>{if(!filmWindow.open)stopFilm()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&filmState){playFilm(false);stopFilmVoice()}});
 function renderRole(){
   const profile=playerProfile(),p=phaseFor(dayIndex());
   const facts=[["Позиция",profile.position],["Возраст",profile.age],["Рост, см",profile.height],["Масса, кг",profile.weight],
@@ -2137,7 +3036,8 @@ function renderPhone(i){
     steps.forEach(s=>io.observe(s));
   }else steps.forEach(s=>s.classList.add("on"));
   const go=id=>document.getElementById(id).scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});
-  document.getElementById("toProgram").addEventListener("click",()=>go("program"));
+  document.getElementById("toProgram").addEventListener("click",()=>{document.body.classList.remove("show-intro");go("program")});
+  document.getElementById("aboutApp").addEventListener("click",()=>{document.body.classList.add("show-intro");go("hero")});
   document.getElementById("toStory").addEventListener("click",()=>go("story"));
 })();
 
@@ -2288,7 +3188,46 @@ function initTelegram(){
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname)){
   window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
-render();
+async function openDailyProgram(){
+ const prefix="#profile-";
+ if(location.hash.startsWith(prefix)){
+   const encoded=location.hash.slice(prefix.length);
+   try{
+     history.replaceState(null,"",location.pathname+location.search);
+     if(!crypto.subtle||encoded.length>500)throw Error();
+     const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(encoded));
+     const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+     if(hex!=="95c0622f3937f98729cc9db93de2827a436d7a7fb912765739c6aeb831f28be3")throw Error();
+     const bin=atob(encoded.replaceAll("-","+").replaceAll("_","/"));
+     const [,date,release,appointment,age,height,mass,position,support,operated,kick,braceAngle,braceDate,weight,increment,goal]=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,x=>x.charCodeAt(0))));
+     const existing=store.get("rehab.info",{}),player=store.get("rehab.player.v4",{});
+     if((existing.date&&existing.date!==date)||(player.date&&player.date!==date)){
+       throw Error("date");
+     }
+     if(!store.get("rehab.defaults.v9",null)){
+       const angleNote="Сгибание · "+braceAngle+"° в начале, затем +"+increment+"° в неделю, ориентир "+goal+"° к месяцу. Дату первой прибавки уточните у хирурга.";
+       const loadNote=weight+"% веса тела на оперированную ногу с костылями";
+       const initial={date,release,appointment,age,height,mass,position,support,operated,kick,braceAngle,braceDate,loadNote,angleNote,clarified:true,confirmed:false,active:true};
+       const filled=record=>Object.fromEntries(Object.entries(record).filter(([,value])=>value!==""&&value!=null&&value!=="unknown"&&value!=="не указано"));
+       info={...DEFAULT_INFO,...dischargeTemplate,date,...filled(existing)};
+       const merged={...initial,...filled(player)};
+       if(!player.loadNote||!player.angleNote||!player.active)merged.confirmed=false;
+       if(player.angleNote&&!player.braceDate){merged.braceDate="";merged.braceAngle=""}
+       if(info.graft!=="quad"||info.meniscus!=="prior")merged.active=false;
+       store.set("rehab.info",info);
+       store.set("rehab.player.v4",merged);
+       store.set("rehab.defaults.v9",{date,operated,angleNote});
+     }
+   }catch(err){
+     const message=document.createElement("p");
+     message.className="notice";
+     message.textContent=err.message==="date"?"На устройстве сохранена другая дата операции. Открыт прежний профиль.":"Не удалось загрузить профиль по коду. Проверьте ссылку и доступ к хранилищу.";
+     document.getElementById("view").before(message);
+   }
+ }
+ render();
+}
+openDailyProgram();
 </script>
 </body>
 </html>
