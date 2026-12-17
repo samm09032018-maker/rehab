@@ -490,7 +490,7 @@ function renderProtection(){
   'С '+date(28)+' · обсудить отказ от костылей и дальнейший объём движения.',
   'С '+date(42)+' · уточнить отмену ортеза.']))+'</details>';
  }else h+='<p>Оцените с врачом походку, реакцию сустава и восстановление силы квадрицепса. Отмена ортеза и рост нагрузки требуют очного согласования.</p>';
- if(release&&d<28)h+='<p>С '+fmt(addDays(release,1))+' · ЛФК и массаж у специалиста. '+(d<14?'До снятия швов не мочить рану.':'')+'</p>';
+ if(release&&d<28)h+='<p>С '+fmt(addDays(release,1))+' · ЛФК и массаж у специалиста. Домашние упражнения — только с разрешения врача. '+(d<14?'До снятия швов не мочить рану.':'')+'</p>';
  if(d<14)h+='<p>Перевязки каждые 2–3 дня в первые 14 дней. Схему профилактики тромбоза и обезболивания сверяйте с выпиской и врачом.</p>';
  if(d<42){
   const tasks=["Сверить режим опоры и ортеза на сегодня","Записать боль и отёк в утренней проверке"];
@@ -754,6 +754,14 @@ function sessionTime(ms){
   const n=Math.ceil(Math.max(0,ms)/1000);
   return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 }
+function exerciseDoseList(items){
+  return '<ol>'+items.map((x,i)=>{
+    const last=i===items.length-1;
+    const rest=last&&x.sets===1?"Завершение тренировки":
+      "Отдых "+esc(x.rest)+" сек "+(last?"между подходами":x.sets===1?"перед следующим упражнением":"после каждого подхода, включая переход к следующему упражнению");
+    return '<li><b>'+esc(x.name)+'</b> · '+esc(x.sets)+' × '+esc(x.dose)+'<br><span class="muted">'+rest+'</span></li>';
+  }).join("")+'</ol>';
+}
 function renderSession(p,items){
   clearInterval(sessionTick);
   sessionView=null;
@@ -767,12 +775,13 @@ function renderSession(p,items){
   let html='<section class="card" id="workout" aria-label="Тренировка">';
   if((p.id==="p1"||p.id==="p2")&&state.running){
     const rule=dischargeLimit();
-    html+='<div class="alert"><b>Только с инструктором · '+esc(braceRecord()||"проверьте ортез")+'</b>Сгибание '+rule.flex+'. '+rule.extension+' '+esc(rule.weight)+'</div>';
+    const home=items.every(x=>["homeAnkle","homeGlute"].includes(x.id));
+    html+='<div class="alert"><b>'+(home?"Дома по допуску · колено неподвижно":"Только с инструктором")+' · '+esc(braceRecord()||"проверьте ортез")+'</b>Сгибание '+rule.flex+'. '+rule.extension+' '+esc(rule.weight)+'</div>';
   }
   if(state.done===total){
     html+='<h2>Тренировка завершена</h2>'+progress+'<div class="row"><a class="btn" href="#log">Записать самочувствие в дневник</a></div>';
   }else if(!state.running){
-    html+='<h2>Тренировка на сегодня</h2>'+progress+'<ol>'+items.map(x=>'<li>'+esc(x.name)+' · '+x.sets+' × '+esc(x.dose)+'</li>').join("")+'</ol>'+
+    html+='<h2>Тренировка на сегодня</h2>'+progress+exerciseDoseList(items)+
       button("start",state.done||state.left?"Продолжить тренировку":"Начать тренировку");
   }else{
     let i=0,n=state.done;
@@ -781,7 +790,7 @@ function renderSession(p,items){
     html+='<div class="muted">Упражнение '+(i+1)+' из '+items.length+'</div><h2>'+esc(x.name)+'</h2>'+progress;
     if(remaining>0){
       html+='<p>Отдых · <strong id="workout-clock" role="timer">'+sessionTime(remaining)+'</strong></p>'+
-        '<p class="muted">Далее · подход '+(n+1)+' из '+x.sets+' · '+esc(x.dose)+'</p><div class="row">'+
+        '<p class="muted">Далее · '+esc(x.name)+' · подход '+(n+1)+' из '+esc(x.sets)+' · '+esc(x.dose)+'</p><div class="row">'+
         (state.until?button("pause","Пауза"):button("resume","Продолжить отсчёт"))+button("skip","Пропустить отдых",true);
       if(state.until)sessionTick=setInterval(()=>{
         const clock=document.getElementById("workout-clock");
@@ -840,6 +849,8 @@ document.addEventListener("click",event=>{
 });
 /* Ориентировочная неделя задаёт дни. Упражнения включаются вручную по назначению. */
 const MOVES={
+ homeAnkle:["Движения стопой лёжа","Дома","Только если врач разрешил заниматься дома. Уложите ногу на опору в назначенном положении, без переноса веса на неё. Плавно двигайте стопой на себя и от себя. Остановитесь при боли или движении колена.","Уточните у специалиста положение ноги и допустимую амплитуду стопы."],
+ homeGlute:["Мягкое напряжение ягодиц лёжа","Дома","Только если врач разрешил заниматься дома. Оставьте ногу на опоре без нагрузки весом. Мягко напрягите и расслабьте ягодицы без подъёма таза и давления пяткой. Остановитесь при боли или движении колена.","Попросите специалиста показать более лёгкое напряжение без давления ногой."],
  guidedAnkle:["Движения стопой","Под наблюдением","С инструктором расположите ногу на опоре. Плавно направляйте стопу на себя и от себя, сохраняя колено неподвижным. Остановитесь при боли или движении колена.","Попросите инструктора проверить опору и уменьшить амплитуду движения стопы."],
  guidedGlute:["Напряжение ягодиц лёжа","Под наблюдением","С инструктором мягко напрягите и расслабьте ягодицы. Таз остаётся на поверхности. Остановитесь, если давите ногой на опору или приподнимаете таз.","Согласуйте более слабое напряжение при полностью поддержанной ноге."],
  calf:["Подъём на носки на обеих ногах","Зал","Только после допуска к полной опоре. Держитесь за устойчивую опору, поднимайте и опускайте обе пятки плавно. Остановитесь, если вес уходит на одну сторону.","Уменьшить высоту подъёма и усилить опору руками."],
@@ -870,10 +881,42 @@ const MOVES={
  team:["Командная тренировка","Поле","Без контакта, пока врач отдельно его не разрешил. Укажите допустимые действия.","Работа отдельно от группы.","kbZ4YAp0ucs"],
  game:["Игровое время","Поле","Только при действующем письменном допуске к матчу и согласованном лимите минут.","Обсудить участие только в разминке.","https://www.fifatrainingcentre.com/en/practice/returning-from-injury/returning-from-injury-landing-page.php"]
 };
+const DOSE_OPTIONS={
+ homeAnkle:[1,"10 плавных движений стопой на себя и от себя с неподвижным коленом",60],
+ homeGlute:[1,"5 мягких напряжений ягодиц по 3 секунды, расслабление по 5 секунд",60],
+ // Редакционные примеры для обсуждения с инструктором после допуска к конкретному движению.
+ // На одно занятие выбирают отдельные упражнения. Формат — подходы, объём одного подхода, отдых в секундах.
+ // Общие ориентиры по реабилитации — Aspetar, NHS и BJSM. Числа ниже не являются назначениями из этих источников.
+ // https://www.aspetar.com/en/professionals/aspetar-clinical-guidelines/recommendations-on-rehabilitation-after-aclr
+ // https://www.uhsussex.nhs.uk/resources/physiotherapy-advice-after-your-anterior-cruciate-ligament-acl-reconstruction/
+ // https://bjsm.bmj.com/content/early/2023/02/20/bjsports-2022-106158
+ squat:[2,"6 повторов с опорой, глубину задаёт специалист",90],
+ press:[2,"6 плавных повторов обеими ногами в согласованном диапазоне",90],
+ bridge:[2,"6 подъёмов таза с опорой на обе стопы",60],
+ calf:[2,"6 подъёмов на обеих ногах с опорой руками",60],
+ stepUp:[1,"4 подъёма с каждой ведущей ноги, с опорой на поручень",90],
+ pool:[1,"5 минут спокойной ходьбы в воде",90],
+ core:[1,"6 плавных наклонов таза лёжа",60],
+ slide:[1,"5 плавных сгибаний и разгибаний в разрешённом диапазоне",60],
+ bike:[1,"5 минут плавного вращения педалей",90],
+ balance:[2,"15 секунд у устойчивой опоры в согласованной стойке",60],
+ hamCurl:[1,"6 плавных сгибаний обеими ногами в согласованном диапазоне",90],
+ kneeMachine:[1,"5 разгибаний оперированной ногой в диапазоне, заданном специалистом",90],
+ walkRun:[2,"1 минута ходьбы, 20 секунд лёгкого бега и 1 минута ходьбы вместо непрерывного бега",90],
+ run:[1,"2 минуты лёгкого бега по прямой вместо чередования ходьбы и бега",120],
+ land:[1,"3 приземления на обе ноги под контролем специалиста",90],
+ cone:[1,"2 прохода с поворотом в каждую сторону по разметке тренера",90],
+ brake:[1,"3 прохода по 10 м с плавной остановкой у линии",90],
+ ball:[1,"2 минуты работы с мячом на месте без контакта",90],
+ flankPass:[1,"5 коротких передач с места согласованной ногой",60],
+ overlap:[1,"2 подключения с возвратом по широкой дуге по маршруту тренера",120],
+ crossBall:[1,"3 навеса в отмеченную зону согласованной ногой",90],
+ defend:[2,"15 секунд зеркального перемещения за партнёром без контакта",90]
+};
 const SLOTS=[
  ["bike squat bridge","pool core","","squat bridge","bike balance","pool",""],
- Array(7).fill("guidedThigh guidedMotion guidedAnkle guidedGlute"),
- Array(7).fill("guidedThigh guidedMotion guidedWalk guidedAnkle guidedGlute"),
+ Array(7).fill("guidedThigh guidedMotion guidedAnkle guidedGlute homeAnkle homeGlute"),
+ Array(7).fill("guidedThigh guidedMotion guidedWalk guidedAnkle guidedGlute homeAnkle homeGlute"),
  ["squat press bridge calf stepUp","pool core","slide","squat press bridge calf stepUp","bike balance","pool",""],
  ["squat press bridge calf stepUp hamCurl kneeMachine","bike","core","squat press bridge calf stepUp hamCurl kneeMachine","balance bike","pool",""],
  ["run walkRun","squat press bridge hamCurl kneeMachine","pool bike","run walkRun","squat press bridge hamCurl kneeMachine","",""],
@@ -883,6 +926,73 @@ const SLOTS=[
 ];
 const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const weekday=d=>(d.getDay()+6)%7;
+// Шаблон задаёт варианты одного занятия. Даты и этап допуска задаёт специалист.
+const trainingWeek={
+ p1:Array(7).fill("homeAnkle homeGlute"),
+ p2:Array(7).fill("homeAnkle homeGlute"),
+ p3:["squat bridge calf","core","slide","stepUp bridge calf","bike balance","pool",""],
+ p4:["squat hamCurl calf","bike","core","press kneeMachine stepUp","balance bike","pool",""],
+ p5:["walkRun","squat hamCurl bridge","bike","walkRun","press kneeMachine bridge","",""],
+ p6:["land brake","press bridge","flankPass","brake cone","squat bridge","flankPass overlap",""],
+ p7:["defend","press bridge","team","flankPass crossBall","team","",""],
+ p8:["team","squat bridge","defend","flankPass overlap","team","game",""]
+};
+function draftIds(p,i){
+ const slot=trainingWeek[p.id]?.[i];
+ return slot?slot.split(" "):[];
+}
+function draftItem(id){
+ const [name,place,tip,easy]=MOVES[id];
+ const [sets,dose,rest]=DOSE_OPTIONS[id];
+ return {id,name:name+" · "+place,tip,easy,sets,dose,rest};
+}
+function draftDay(p,i){
+ const ids=draftIds(p,i);
+ if(!ids.length)return '<p>Восстановление · оценить боль, отёк и реакцию на вчерашнюю нагрузку.</p>';
+ if(ids.includes("game"))return '<p>Матч только с письменным допуском. Минуты и замены определяют врач и тренер.</p>';
+ if(ids.includes("team"))return '<p>Командная работа по плану штаба. Время, паузы и контакт согласовать отдельно.</p>';
+ return exerciseDoseList(ids.map(draftItem));
+}
+function draftWeek(p,start){
+ return Array.from({length:7},(_,offset)=>{
+   const date=start&&addDays(start,offset);
+   const i=date?weekday(date):offset;
+   const label=date?DAYS[i]+" · "+fmt(date):DAYS[i];
+   return '<details class="drill"><summary><b>'+label+'</b></summary>'+draftDay(p,i)+'</details>';
+ }).join("");
+}
+function weeklyPreview(p,plan,today){
+ if(!trainingWeek[p.id])return "";
+ const early=["p1","p2"].includes(p.id);
+ const active=plan&&plan.until>=today;
+ if(active){
+   const rows=[];
+   for(let offset=0;offset<7;offset++){
+     const date=addDays(today0(),offset);
+     if(isoOf(date)>plan.until)break;
+     const list=scheduledItems(p,plan,weekday(date));
+     rows.push('<details class="drill"><summary>'+DAYS[weekday(date)]+' · '+fmt(date)+'</summary>'+
+       (list.length?exerciseDoseList(list):'<p>День без назначений.</p>')+'</details>');
+   }
+   return '<details class="card"><summary>Согласованные занятия по дням</summary>'+rows.join("")+'</details>';
+ }
+ const issue=protocolIssue()||(missingInfo(p)?"Сверьте ограничения из выписки.":"");
+ const start=dischargeDate();
+ const first=start&&start>=today0()?addDays(start,1):today0();
+ const unconfigured=!hasProtocol()||!start;
+ const warning=pauseReason();
+ const blocked=warning&&warning!=="Заполните утреннюю проверку."?warning:reviewReason(p);
+ if(blocked)return '<section class="card"><h2>Занятие на паузе</h2><p>'+esc(blocked)+'</p></section>';
+ const heading=unconfigured?"Пример занятия":first>today0()?"Первое занятие · "+fmt(first):"Сегодня · "+fmt(first);
+ return '<section class="card" id="draft-week"><h2>'+heading+'</h2>'+
+   '<p class="alert"><b>Проект для проверки специалистом</b>Подходы и паузы — пример на одно занятие. Согласуйте нагрузку до начала.</p>'+
+   (early?'<p>Дома только после разрешения этих движений. Колено остаётся неподвижным в назначенном положении. Углы ортеза, опору и упражнения для колена проверяют отдельно.</p>':'')+
+   draftDay(p,weekday(first))+
+   '<details><summary>План на семь дней</summary><p>Одна запись на день. Пропущенную нагрузку не переносите. Повышение объёма и переход на новый этап — после повторной оценки.</p>'+
+   draftWeek(p,unconfigured?null:first)+'</details>'+
+   (issue?'<p>'+esc(issue)+'</p><a class="btn ghost" href="#info">Сверить назначения</a>':
+   '<button type="button" class="btn" id="fill-week">Проверить и изменить неделю</button>')+'</section>';
+}
 function dayLabel(date){
  const p=phaseFor(dayIndex());
  if((p.id==="p0")!==(isoOf(date)<info.date))return "Этап уточняется";
@@ -890,8 +1000,8 @@ function dayLabel(date){
  const day=isoOf(date),i=weekday(date),plan=planFor(p);
  if(!SLOTS[PHASES.indexOf(p)][i])return "Отдых";
  if(day<isoOf(today0()))return "История за день";
- if(!plan||day>plan.until)return "По расписанию · "+p.week[i];
- const names=plan.items.filter(x=>x.days.includes(i)).map(x=>MOVES[x.id][0]);
+ if(!plan||day>plan.until)return trainingWeek[p.id]?"Проект · "+(draftIds(p,i).map(id=>MOVES[id][0]).join(", ")||"Восстановление"):"По расписанию · "+p.week[i];
+ const names=scheduledItems(p,plan,i).map(x=>MOVES[x.id][0]);
  return names.length?names.join(" · "):"Нет назначений";
 }
 function resetSessionPlan(){store.set("rehab.plan",null);clearSession()}
@@ -922,9 +1032,17 @@ function reviewReason(p){
  return "";
 }
 function currentItems(p){
- const plan=planFor(p),i=weekday(today0()),slots=SLOTS[PHASES.indexOf(p)][i].split(" ");
+ const plan=planFor(p);
  if(!plan||plan.until<isoOf(today0())||protocolIssue()||missingInfo(p)||pauseReason()||reviewReason(p))return [];
- return plan.items.filter(x=>slots.includes(x.id)&&x.days.includes(i));
+ return scheduledItems(p,plan,weekday(today0()));
+}
+function scheduledItems(p,plan,i){
+ const slots=SLOTS[PHASES.indexOf(p)][i].split(" ");
+ const items=plan.items.filter(x=>slots.includes(x.id)&&x.days.includes(i));
+ if(!plan.weekDraft)return items;
+ const order=draftIds(p,i);
+ const rank=id=>order.includes(id)?order.indexOf(id):order.length;
+ return items.sort((a,b)=>rank(a.id)-rank(b.id));
 }
 function renderMorning(){
  const r=store.get("rehab.morning",{})[isoOf(today0())],why=pauseReason();
@@ -961,7 +1079,7 @@ function renderLfkIdeas(p,plan,today){
  const reason=pauseReason();
  const review=reason||reviewReason(p);
  return '<section class="card"><h2>'+(early?"Что обсудить на ЛФК":"Упражнения для согласования")+'</h2>'+
- '<p><b>Покажите подборку специалисту.</b> '+(early?'Только с инструктором после проверки выписки. ':'Нужен допуск к каждому виду нагрузки. ')+
+ '<p><b>Покажите подборку специалисту.</b> '+(early?'Домашние варианты требуют разрешения врача. Движения коленом разберите с инструктором. ':'Нужен допуск к каждому виду нагрузки. ')+
  'Специалист выбирает упражнения, дни, объём и отдых.</p>'+
  (review?'<div class="alert crit">'+esc(review)+'</div>':'')+
  '<p>'+esc(exerciseFocus[p.id])+'</p>'+exerciseCards(ids,early&&(!review||review==="Заполните утреннюю проверку."))+
@@ -970,9 +1088,43 @@ function renderLfkIdeas(p,plan,today){
  '<p class="muted">Общие материалы по восстановлению после пластики ПКС · <a href="https://www.aspetar.com/en/professionals/aspetar-clinical-guidelines/recommendations-on-rehabilitation-after-aclr" target="_blank" rel="noopener noreferrer">Aspetar</a> и <a href="https://www.uhsussex.nhs.uk/resources/physiotherapy-advice-after-your-anterior-cruciate-ligament-acl-reconstruction/" target="_blank" rel="noopener noreferrer">NHS</a>. Приоритет у назначений хирурга.</p></section>';
 }
 document.addEventListener("click",event=>{
- if(event.target.id!=="show-prescription")return;
+ if(event.target.id!=="show-prescription"&&event.target.id!=="fill-week")return;
  const panel=document.getElementById("plan");
+ if(event.target.id==="fill-week"){
+   const form=document.getElementById("rx"),p=phaseFor(dayIndex());
+   if(!form||form.dataset.stage!==p.id||protocolIssue()||missingInfo(p))return;
+   if(form.dataset.edited==="yes"){
+     panel.open=true;
+     panel.scrollIntoView({block:"start"});
+     return;
+   }
+   for(const input of form.querySelectorAll('[name="move"]')){
+     const id=input.value,fields=input.closest(".rx-item").querySelector("fieldset");
+     const days=DAYS.map((_,i)=>i).filter(i=>draftIds(p,i).includes(id));
+     input.checked=days.length>0&&!!DOSE_OPTIONS[id];
+     fields.disabled=fields.hidden=!input.checked;
+     if(!input.checked)continue;
+     for(const day of fields.querySelectorAll('[name="day"]'))day.checked=days.includes(Number(day.value));
+     const item=draftItem(id);
+     for(const key of ["sets","dose","rest"])fields.querySelector('[name="'+key+'"]').value=item[key];
+     fields.querySelector('[name="link"]').value="";
+   }
+   const end=isoOf(addDays(today0(),6));
+   form.elements.until.value=end;
+   form.elements.until.max=end;
+   form.querySelector(".wide.inline input").checked=false;
+   form.dataset.edited="yes";
+   form.dataset.weekDraft="yes";
+   event.target.textContent="Вернуться к проверке недели";
+ }
  if(panel){panel.open=true;panel.scrollIntoView({block:"start"})}
+});
+document.addEventListener("input",event=>{
+ const form=event.target.closest("#rx");
+ if(!form)return;
+ form.dataset.edited="yes";
+ const approval=form.querySelector(".wide.inline input");
+ if(approval!==event.target)approval.checked=false;
 });
 function renderPlan(p){
  const issue=protocolIssue();
@@ -983,11 +1135,11 @@ function renderPlan(p){
  if(missingInfo(p))return '<div class="card"><h2>Сначала внесите назначения</h2><p>Укажите трансплантат, состояние менисков, нагрузку, ортез и протокол. Если ограничений нет, так и запишите со слов врача.</p><a href="#info" class="btn ghost">Об операции</a></div>';
  return '<details class="card" id="plan"><summary><b>'+(plan?'Изменить упражнения':'Выбрать разрешённые упражнения')+'</b></summary>'+
  '<p>Отметьте только согласованные со специалистом движения и дни. Перенесите из назначения повторы или время, темп, вес и предел сгибания. Текст выписки приложение автоматически не разбирает.</p>'+
- (p.id==="p1"||p.id==="p2"?'<p class="alert">Только с инструктором. Перенесите точное движение и дозировку из листа ЛФК. Углы в свободном тексте приложение не проверяет.</p>':'<p class="muted">Увеличивайте нагрузку только по новому назначению с учётом реакции на следующее утро. Видео — примеры, открываются через интернет.</p>')+
+ (p.id==="p1"||p.id==="p2"?'<p class="alert">Дома — только с разрешения врача, без движения колена и нагрузки весом. Движения коленом и занятия под наблюдением — только очно с инструктором. Сверьте дозировку каждого упражнения с листом ЛФК. Углы в свободном тексте приложение не проверяет.</p>':'<p class="muted">Увеличивайте нагрузку только по новому назначению с учётом реакции на следующее утро. Видео — примеры, открываются через интернет.</p>')+
  '<form class="f" id="rx" data-stage="'+p.id+'">'+moves.map((id,j)=>{
  const [name,place]=MOVES[id],x=plan?.items.find(v=>v.id===id);
  const heading=!j||MOVES[moves[j-1]][1]!==place?'<h3 class="wide rx-group">'+place+'</h3>':'';
- return heading+'<div class="wide rx-item"><label class="inline"><input type="checkbox" name="move" value="'+id+'" '+(x?'checked':'')+'>'+name+'</label><fieldset '+(x?'':'disabled hidden')+'><legend>Назначение</legend><div class="row">'+
+ return heading+'<div class="wide rx-item"><label class="inline"><input type="checkbox" name="move" value="'+id+'" '+(x?'checked':'')+'>'+esc(name)+'</label><details><summary>Техника выполнения</summary><p>'+esc(MOVES[id][2])+'</p></details><fieldset '+(x?'':'disabled hidden')+'><legend>Назначение</legend><div class="row">'+
  slots.map((s,i)=>s.split(" ").includes(id)?'<label class="inline"><input type="checkbox" name="day" value="'+i+'" '+(x?.days.includes(i)?'checked':'')+'>'+DAYS[i]+'</label>':'').join("")+
  '</div><div class="rx-grid"><label>Подходы<input type="number" name="sets" min="1" max="99" required value="'+(x?.sets??'')+'"></label><label>Отдых, сек<input type="number" name="rest" min="0" max="3600" required value="'+(x?.rest??'')+'"></label></div>'+
  '<label>На один подход<input name="dose" required pattern=".*\\S.*" maxlength="160" placeholder="Повторы, темп и ограничения" value="'+esc(x?.dose||"")+'"></label>'+
@@ -1015,10 +1167,17 @@ document.addEventListener("submit",e=>{
      const days=[...f.querySelectorAll('[name="day"]:checked')].map(c=>Number(c.value));
      const [name,place,tip,easy,url=""]=MOVES[id],link=get("link");
      if(!days.length){document.getElementById("rx-error").textContent="Выберите дни для упражнения «"+name+"».";f.querySelector("input").focus();return}
+     if(!get("dose")||days.some(i=>!SLOTS[PHASES.indexOf(p)][i].split(" ").includes(id))){
+       document.getElementById("rx-error").textContent="Сверьте объём и дни упражнения.";return;
+     }
      items.push({id,days,name:name+" · "+place,dose:get("dose"),sets:Number(get("sets")),rest:Number(get("rest")),tip,easy,link,video:link||(url&&!url.startsWith("https:")?"https://www.youtube.com/watch?v="+url:url)});
    }
+   if(DAYS.some((_,i)=>items.filter(x=>x.days.includes(i)&&["run","walkRun"].includes(x.id)).length>1)){
+     document.getElementById("rx-error").textContent="Выберите один формат бега на каждый день.";return;
+   }
+   if(!items.length){document.getElementById("rx-error").textContent="Выберите хотя бы одно согласованное упражнение.";return}
    resetSessionPlan();
-   if(items.length)store.set("rehab.plan",{info:clinicalKey(),stage:p.id,until:data.get("until"),items});
+   store.set("rehab.plan",{info:clinicalKey(),stage:p.id,until:data.get("until"),items,weekDraft:form.dataset.weekDraft==="yes"});
  }else return;
  render();document.getElementById("view").scrollIntoView({block:"start"});
 });
@@ -1177,19 +1336,27 @@ function renderToday(){
  const i=weekday(today0()),rest=!SLOTS[PHASES.indexOf(p)][i],expired=plan&&plan.until<today;
  const visits=store.get("rehab.visits",[]).filter(v=>v.day===today).sort((a,b)=>a.time.localeCompare(b.time));
  const summary=rest?"День отдыха. Тренировка не запланирована.":expired?"Срок плана истёк. Уточните назначения.":!plan?(exerciseFocus[p.id]?"Ниже — подборка для согласования со специалистом.":"План пока не согласован."):protocolIssue()||pauseReason()||reviewReason(p)?"Тренировка на паузе.":!items.length?"На сегодня нет назначенных упражнений.":"План согласован до "+fmt(parseDate(plan.until))+" включительно.";
- let html=renderProtection()+'<div class="card"><p class="muted">'+DAYS[i]+' · '+fmt(today0())+' · '+esc(p.name)+'</p><h2>'+(rest?"Отдых":!plan||expired?"План на сегодня":esc(dayLabel(today0())))+'</h2><p>'+summary+'</p>'+
+ const protection=renderProtection();
+ const pending=plan&&!expired&&!protocolIssue()&&!missingInfo(p)&&!reviewReason(p)&&pauseReason()==="Заполните утреннюю проверку.";
+ const scheduled=pending?scheduledItems(p,plan,i):[];
+ let html=(hasProtocol()?"":protection)+'<div class="card"><p class="muted">'+DAYS[i]+' · '+fmt(today0())+' · '+esc(p.name)+'</p><h2>'+(rest?"Отдых":"План на сегодня")+'</h2>'+
+ (scheduled.length?'<p>Перед началом заполните утреннюю проверку.</p>'+exerciseDoseList(scheduled):'<p>'+summary+'</p>')+
+ (hasProtocol()&&day>=0&&day<42?'<div class="alert"><b>'+esc(braceRecord()||"Сверьте настройки ортеза")+'</b>'+esc(dischargeLimit().extension)+' '+esc(dischargeLimit().weight)+'</div>':'')+
  visits.map(v=>'<div class="alert"><b>Приём · '+esc(v.time)+'</b>'+esc(v.title)+'</div>').join("")+
  '<div class="row"><a href="#log">Дневник и календарь</a><a href="#info">Назначения</a></div></div>';
- html+=renderLfkIdeas(p,plan,today);
+ html+=weeklyPreview(p,plan,today);
+ html+=renderMorning();
+ html+=renderSession(p,items);
+ if(hasProtocol())html+=protection;
+ if(trainingWeek[p.id]&&(!plan||expired)&&!rest)html+='<details class="card"><summary>Техника и другие варианты</summary>'+renderLfkIdeas(p,plan,today)+'</details>';
  html+='<button type="button" class="council-entry" data-council="open">'+
  '<svg class="council-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8" r="4"/><circle cx="6" cy="13" r="3"/><circle cx="26" cy="13" r="3"/><path d="M1 23v-1a5 5 0 0 1 7-4.6M31 23v-1a5 5 0 0 0-7-4.6M8 27v-3a8 8 0 0 1 16 0v3M16 20v6m-3-3h6"/></svg>'+
  '<span><strong>Комитет по восстановлению</strong><small>'+esc(councilHint())+'</small></span>'+
  '<svg width="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>';
  html+='<details class="card"><summary>Когда нужна срочная помощь</summary>'+RED.map(x=>'<div class="alert crit">'+esc(x)+'</div>').join("")+'</details>';
- html+=renderMorning();
  if(!rest&&reviewReason(p))html+='<div class="alert">'+esc(reviewReason(p))+' <a href="#tests">Открыть тесты</a></div>';
  if(p.id!=="p0"&&!missingInfo(p)&&day>=42)html+='<div class="alert"><b>Ограничения врача</b>'+esc(info.weight)+' · '+esc(info.brace)+'<details><summary>Протокол</summary>'+esc(info.protocol)+'</details></div>';
- html+=renderSession(p,items)+renderPlan(p);
+ html+=renderPlan(p);
  html+='<p class="muted">Утренние отметки, календарь, план и допуски хранятся в этом браузере. Видео требуют интернета.</p>';
  if(p.prep)html+='<div class="card"><h2>Подготовка дома</h2>'+checks("rehab.prep",p.prep)+'</div>';
  html+=renderReadiness(p)+renderGate(p);
@@ -1211,7 +1378,8 @@ function renderPhases(){
     }
     h+=renderBall(p.id);
     h+='<h3 style="margin-top:12px">Критерии перехода дальше</h3>'+(now?checks(gateKey(p),p.criteria):list(p.criteria));
-    h+='<h3 style="margin-top:12px">Типовая неделя</h3><div class="week">'+["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((d,i)=>'<div><b>'+d+'</b>'+esc(p.week[i])+'</div>').join("")+'</div>';
+    if(trainingWeek[p.id])h+='<h3>Неделя по дням</h3><p>Пример для согласования после допуска к этапу. Объём уточните у специалиста.</p>'+draftWeek(p);
+    else h+='<h3>Типовая неделя</h3>'+list(p.week);
     return h+'</div></details>';
   }).join("");
 }
