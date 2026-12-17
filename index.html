@@ -840,6 +840,18 @@ document.addEventListener("click",event=>{
 });
 /* Ориентировочная неделя задаёт дни. Упражнения включаются вручную по назначению. */
 const MOVES={
+ guidedAnkle:["Движения стопой","Под наблюдением","С инструктором расположите ногу на опоре. Плавно направляйте стопу на себя и от себя, сохраняя колено неподвижным. Остановитесь при боли или движении колена.","Попросите инструктора проверить опору и уменьшить амплитуду движения стопы."],
+ guidedGlute:["Напряжение ягодиц лёжа","Под наблюдением","С инструктором мягко напрягите и расслабьте ягодицы. Таз остаётся на поверхности. Остановитесь, если давите ногой на опору или приподнимаете таз.","Согласуйте более слабое напряжение при полностью поддержанной ноге."],
+ calf:["Подъём на носки на обеих ногах","Зал","Только после допуска к полной опоре. Держитесь за устойчивую опору, поднимайте и опускайте обе пятки плавно. Остановитесь, если вес уходит на одну сторону.","Уменьшить высоту подъёма и усилить опору руками."],
+ stepUp:["Шаг на низкую платформу","Зал","После допуска к полной опоре поставьте всю стопу на платформу. Плавно поднимитесь и спуститесь, направляя колено вдоль стопы. Остановитесь, если колено уходит внутрь.","Выбрать более низкую ступень и держаться за поручень."],
+ hamCurl:["Сгибание ног в тренажёре","Зал","Индивидуально согласуйте нагрузку и углы со специалистом. Совместите ось тренажёра с коленом, плавно согните ноги и вернитесь без рывка. При боли в месте забора сухожилия квадрицепса остановитесь.","Со специалистом уменьшить сопротивление и диапазон движения."],
+ kneeMachine:["Разгибание колена в тренажёре","Зал","После отдельного допуска индивидуально согласуйте углы и нагрузку. Плавно разгибайте колено до заданного ограничителя без дожима. Остановитесь при боли в зоне забора сухожилия квадрицепса.","Обсудить с инструктором меньшую нагрузку или статическое напряжение в разрешённом положении."],
+ walkRun:["Ходьба и бег вместо непрерывного бега","Поле","Только после допуска к бегу. На прямой плавно переходите с ходьбы на лёгкий бег и обратно по схеме специалиста. Остановитесь при боли или хромоте.","Обсудить ходьбу без беговых отрезков."],
+ brake:["Плавное торможение у разметки","Поле","После допуска тренера двигайтесь по прямой и перед линией постепенно укорачивайте шаг до остановки. Если приходится резко упираться одной ногой, прервите задание.","Начать с ходьбы и увеличить зону торможения."],
+ flankPass:["Короткий пас вдоль фланга","Поле","По согласованию с тренером примите мяч у боковой линии и верните партнёру внутренней стороной стопы. Заранее направьте опорную стопу по передаче. Остановитесь при скручивании колена.","Сократить дистанцию и передавать неподвижный мяч с места."],
+ overlap:["Подключение по флангу с возвратом","Поле","После допуска к смене направления отдайте пас партнёру внутрь поля, обойдите его снаружи и примите ответ вдоль линии. Плавно затормозите и вернитесь по широкой дуге. Остановитесь при потере контроля колена.","Пройти маршрут шагом без мяча и резких поворотов."],
+ crossBall:["Навес с фланга в отмеченную зону","Поле","Только после отдельного разрешения врача на навесы. По согласованной с тренером траектории подойдите к мячу и направьте его в отмеченную зону. Остановитесь при боли или развороте на фиксированной стопе.","Согласовать замену навеса короткой передачей низом."],
+ defend:["Тень один на один без контакта","Поле","С разрешения тренера зеркально следуйте за партнёром в размеченном коридоре, сохраняя дистанцию. Без отбора и контакта. Остановитесь, если приходится резко бросаться за партнёром.","Заранее задать маршрут и пройти его шагом."],
  guidedThigh:["Активация мышц бедра","Под наблюдением","С инструктором проверьте, как напрягается квадрицепс в разрешённом положении колена. Не дожимайте колено до прямого положения.","При дискомфорте прервите подход и позовите инструктора."],
  guidedMotion:["Сгибание с помощью инструктора","Под наблюдением","Сверьте оба ограничителя ортеза с назначением. Движение выполняйте только способом, показанным инструктором, без дожима.","Попросите инструктора уменьшить амплитуду."],
  guidedWalk:["Навык ходьбы","Под наблюдением","Соблюдайте текущий режим опоры и ортеза. Не убирайте костыли самостоятельно.","Остановитесь, если появилась хромота."],
@@ -860,14 +872,14 @@ const MOVES={
 };
 const SLOTS=[
  ["bike squat bridge","pool core","","squat bridge","bike balance","pool",""],
- Array(7).fill("guidedThigh guidedMotion"),
- Array(7).fill("guidedThigh guidedMotion guidedWalk"),
- ["squat press bridge","pool core","slide","squat press bridge","bike balance","pool",""],
- ["squat press bridge","bike","core","squat press bridge","balance bike","pool",""],
- ["run","squat press bridge","pool bike","run","squat press bridge","",""],
- ["land cone","squat press bridge","run ball","land cone","squat press bridge","ball",""],
- ["team","squat press bridge","team","ball","team","",""],
- ["team","squat press bridge","team","ball","team","game",""]
+ Array(7).fill("guidedThigh guidedMotion guidedAnkle guidedGlute"),
+ Array(7).fill("guidedThigh guidedMotion guidedWalk guidedAnkle guidedGlute"),
+ ["squat press bridge calf stepUp","pool core","slide","squat press bridge calf stepUp","bike balance","pool",""],
+ ["squat press bridge calf stepUp hamCurl kneeMachine","bike","core","squat press bridge calf stepUp hamCurl kneeMachine","balance bike","pool",""],
+ ["run walkRun","squat press bridge hamCurl kneeMachine","pool bike","run walkRun","squat press bridge hamCurl kneeMachine","",""],
+ ["land cone brake","squat press bridge","run ball flankPass overlap crossBall","land cone brake","squat press bridge","ball flankPass overlap crossBall",""],
+ ["team defend","squat press bridge","team defend","ball flankPass overlap crossBall","team defend","",""],
+ ["team defend","squat press bridge","team defend","ball flankPass overlap crossBall","team defend","game",""]
 ];
 const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const weekday=d=>(d.getDay()+6)%7;
@@ -923,6 +935,45 @@ function renderMorning(){
  '<div class="wide"><button class="btn">Сохранить самочувствие</button></div></form></details>'+
  ((r||why.includes("Замер"))&&why?'<div role="alert" class="alert crit">'+esc(why)+'</div>':'');
 }
+const exerciseFocus={
+ p1:"На первой встрече инструктор проверяет оба ограничителя ортеза и показывает, как напрячь бедро, сохраняя разрешённый угол. Полное разгибание в первые семь суток запрещено по этой схеме.",
+ p2:"С инструктором разберите шаг на костылях. Сохраняйте назначенную долю опоры. Прибавку сгибания и изменение опоры согласуйте по отдельности.",
+ p3:"После допуска к полной опоре начните разбор с контроля колена у опоры. Для ступени специалист выбирает высоту, при которой таз остаётся ровным.",
+ p4:"На силовом занятии сверяйте амплитуду и нагрузку с тренером. Отдельно отмечайте боль у места забора трансплантата и реакцию колена наутро.",
+ p5:"После допуска к бегу выберите со специалистом один формат. Сначала проверьте переход от ходьбы к бегу по прямой и реакцию колена на следующее утро.",
+ p6:"Сначала разберите торможение на прямой, затем заранее известный поворот. Пасы, подключения и навесы возвращайте по отдельному допуску. Не объединяйте все задания в одну серию.",
+ p7:"Разберите возврат в линию после подключения и удержание дистанции до соперника. Начните с известного маршрута без контакта. Для контакта нужен отдельный допуск.",
+ p8:"С клубом сопоставьте нагрузку на фланге с личными данными до травмы. Согласуйте лимит игрового времени и оцените реакцию колена наутро."
+};
+function exerciseCards(ids,expanded=false){
+ return ids.map(id=>{
+   const [name,place,tip,easy]=MOVES[id];
+   return '<details class="drill" '+(expanded?'open':'')+'><summary><b>'+esc(name)+'</b></summary>'+
+    '<p class="muted">'+esc(place)+'</p><p>'+esc(tip)+'</p><p><b>Если трудно. </b>'+esc(easy)+'</p></details>';
+ }).join("");
+}
+function renderLfkIdeas(p,plan,today){
+ if(!exerciseFocus[p.id]||(plan&&plan.until>=today&&plan.items?.length))return "";
+ const slot=SLOTS[PHASES.indexOf(p)][weekday(today0())];
+ if(!slot)return "";
+ const early=p.id==="p1"||p.id==="p2";
+ const ids=slot.split(" ");
+ const reason=pauseReason();
+ const review=reason||reviewReason(p);
+ return '<section class="card"><h2>'+(early?"Что обсудить на ЛФК":"Упражнения для согласования")+'</h2>'+
+ '<p><b>Покажите подборку специалисту.</b> '+(early?'Только с инструктором после проверки выписки. ':'Нужен допуск к каждому виду нагрузки. ')+
+ 'Специалист выбирает упражнения, дни, объём и отдых.</p>'+
+ (review?'<div class="alert crit">'+esc(review)+'</div>':'')+
+ '<p>'+esc(exerciseFocus[p.id])+'</p>'+exerciseCards(ids,early&&(!review||review==="Заполните утреннюю проверку."))+
+ (protocolIssue()||missingInfo(p)?'<a class="btn ghost" href="#info">Сверить назначения</a>':
+ '<button type="button" class="btn ghost" id="show-prescription">Выбрать со специалистом</button>')+
+ '<p class="muted">Общие материалы по восстановлению после пластики ПКС · <a href="https://www.aspetar.com/en/professionals/aspetar-clinical-guidelines/recommendations-on-rehabilitation-after-aclr" target="_blank" rel="noopener noreferrer">Aspetar</a> и <a href="https://www.uhsussex.nhs.uk/resources/physiotherapy-advice-after-your-anterior-cruciate-ligament-acl-reconstruction/" target="_blank" rel="noopener noreferrer">NHS</a>. Приоритет у назначений хирурга.</p></section>';
+}
+document.addEventListener("click",event=>{
+ if(event.target.id!=="show-prescription")return;
+ const panel=document.getElementById("plan");
+ if(panel){panel.open=true;panel.scrollIntoView({block:"start"})}
+});
 function renderPlan(p){
  const issue=protocolIssue();
  if(issue)return '<div class="card"><h2>Перед занятием</h2><p>'+esc(issue)+'</p><a href="#info" class="btn ghost">Об операции</a></div>';
@@ -1125,10 +1176,11 @@ function renderToday(){
  const day=dayIndex(),p=phaseFor(day),today=isoOf(today0()),plan=planFor(p),items=currentItems(p);
  const i=weekday(today0()),rest=!SLOTS[PHASES.indexOf(p)][i],expired=plan&&plan.until<today;
  const visits=store.get("rehab.visits",[]).filter(v=>v.day===today).sort((a,b)=>a.time.localeCompare(b.time));
- const summary=rest?"День отдыха. Тренировка не запланирована.":expired?"Срок плана истёк. Уточните назначения.":!plan?"Нет согласованного плана упражнений.":protocolIssue()||pauseReason()||reviewReason(p)?"Тренировка на паузе.":!items.length?"На сегодня нет назначенных упражнений.":"План согласован до "+fmt(parseDate(plan.until))+" включительно.";
+ const summary=rest?"День отдыха. Тренировка не запланирована.":expired?"Срок плана истёк. Уточните назначения.":!plan?(exerciseFocus[p.id]?"Ниже — подборка для согласования со специалистом.":"План пока не согласован."):protocolIssue()||pauseReason()||reviewReason(p)?"Тренировка на паузе.":!items.length?"На сегодня нет назначенных упражнений.":"План согласован до "+fmt(parseDate(plan.until))+" включительно.";
  let html=renderProtection()+'<div class="card"><p class="muted">'+DAYS[i]+' · '+fmt(today0())+' · '+esc(p.name)+'</p><h2>'+(rest?"Отдых":!plan||expired?"План на сегодня":esc(dayLabel(today0())))+'</h2><p>'+summary+'</p>'+
  visits.map(v=>'<div class="alert"><b>Приём · '+esc(v.time)+'</b>'+esc(v.title)+'</div>').join("")+
  '<div class="row"><a href="#log">Дневник и календарь</a><a href="#info">Назначения</a></div></div>';
+ html+=renderLfkIdeas(p,plan,today);
  html+='<button type="button" class="council-entry" data-council="open">'+
  '<svg class="council-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8" r="4"/><circle cx="6" cy="13" r="3"/><circle cx="26" cy="13" r="3"/><path d="M1 23v-1a5 5 0 0 1 7-4.6M31 23v-1a5 5 0 0 0-7-4.6M8 27v-3a8 8 0 0 1 16 0v3M16 20v6m-3-3h6"/></svg>'+
  '<span><strong>Комитет по восстановлению</strong><small>'+esc(councilHint())+'</small></span>'+
@@ -1153,6 +1205,10 @@ function renderPhases(){
     let h='<details class="phase"'+(now?' open':'')+'><summary>'+esc(p.name)+(now?'<span class="pill">сейчас</span>':'')+'<span class="dt">'+esc(phaseDates(p))+'</span></summary><div class="body">';
     h+='<h3>Цели</h3>'+list(p.goals);
     h+='<div class="grid2" style="margin-top:12px"><div><h3 class="h-do">Примеры для обсуждения</h3>'+list(p.doit)+'</div><div><h3 class="h-avoid">Чего избегаем</h3>'+list(p.avoid)+'</div></div>';
+    if(exerciseFocus[p.id]){
+      const ids=[...new Set(SLOTS[PHASES.indexOf(p)].join(" ").split(" ").filter(Boolean))];
+      h+='<h3>Техника упражнений · для обсуждения со специалистом</h3><p>'+esc(exerciseFocus[p.id])+'</p>'+exerciseCards(ids);
+    }
     h+=renderBall(p.id);
     h+='<h3 style="margin-top:12px">Критерии перехода дальше</h3>'+(now?checks(gateKey(p),p.criteria):list(p.criteria));
     h+='<h3 style="margin-top:12px">Типовая неделя</h3><div class="week">'+["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((d,i)=>'<div><b>'+d+'</b>'+esc(p.week[i])+'</div>').join("")+'</div>';
