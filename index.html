@@ -469,7 +469,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* ---------- данные об операции ---------- */
 const PRIVATE_PROFILE=Object.freeze({active:false});
 const dischargeTemplate={
- graft:"quad",meniscus:"prior",
+ graft:"quad",meniscus:"none",
  weight:"Костыли и неполная нагрузка первые 3 недели. Затем постепенно по назначению. Отказ от костылей через 4 недели по согласованию.",
  brace:"Шарнирный ортез до 6 недель. В первые 7 суток не разгибать полностью. Уточнить настройки у хирурга.",
  protocol:"Сгибание по неделям до 30°, 60°, 60°, 90°. После 4 недель — постепенно по указаниям врача. ЛФК с инструктором со следующего дня после выписки.",
@@ -521,9 +521,9 @@ function playerProfile(){
  const a=localAthlete();
  return {age:a.age||"—",height:a.height||"—",weight:a.mass||"—",position:a.position||"не указано",support:a.support||"не указано",operated:a.operated||"не указано",kick:a.kick||"не указано"};
 }
-function hasProtocol(){
+function hasProtocol(source=info){
  const a=localAthlete();
- return !!(a.active&&a.date===info.date&&info.graft==="quad"&&info.meniscus==="prior");
+ return !!(a.active&&a.date===source.date&&source.graft==="quad"&&["none","prior"].includes(source.meniscus));
 }
 function dischargeDate(){
  const a=localAthlete();
@@ -661,8 +661,8 @@ const PHASES=[
  week:Array(7).fill("По плану специалиста")}
 ];
 
-function clinicalKey(){
- return JSON.stringify(["v4",hasProtocol(),localAthlete().operated,localAthlete().release,localAthlete().confirmed,localAthlete().loadNote,localAthlete().angleNote,info.date,info.graft,info.meniscus,info.weight,info.brace,info.protocol,info.intraop,info.comorb,info.smoke]);
+function clinicalKey(source=info){
+ return JSON.stringify(["v4",hasProtocol(source),localAthlete().operated,localAthlete().release,localAthlete().confirmed,localAthlete().loadNote,localAthlete().angleNote,source.date,source.graft,source.meniscus,source.weight,source.brace,source.protocol,source.intraop,source.comorb,source.smoke]);
 }
 function phaseFor(day){
   if(day<0) return PHASES[0];
@@ -3241,7 +3241,7 @@ function playerFields(){
  '<h3 class="wide">Даты и режим после операции</h3>'+
  '<label>Дата выписки<input id="a-release" type="date" value="'+value("release")+'"></label>'+
  '<label>Явка по выписке<input id="a-appointment" type="date" value="'+value("appointment")+'"></label>'+
- '<div class="wide alert"><b>Сверьте с выпиской</b>Ревизия ПКС, сухожилие квадрицепса и тенодез по Лемеру. Состояние после резекции внутреннего мениска. Неполная опора 3 недели, костыли 4 недели, ортез до 6 недель. Первую неделю без полного разгибания. Пределы сгибания по неделям — 30°, 60°, 60°, 90°.</div>'+
+ '<div class="wide alert"><b>Сверьте с выпиской</b>Ревизия ПКС, сухожилие квадрицепса и тенодез по Лемеру. Без вмешательства на мениске. Неполная опора 3 недели, костыли 4 недели, ортез до 6 недель. Первую неделю без полного разгибания. Пределы сгибания по неделям — 30°, 60°, 60°, 90°.</div>'+
  '<label class="wide inline"><input type="checkbox" id="a-active" '+(hasProtocol()?'checked':'')+'>Схема совпадает с выпиской. Применить к моему календарю</label>'+
  '<button type="button" class="btn ghost wide" id="fill-template">Заполнить поля по этой схеме</button>'+
  '<p class="muted wide">Кнопка заполняет поля ниже. Проверьте значения перед сохранением. Новые назначения важнее шаблона.</p>'+
@@ -3277,7 +3277,7 @@ function savePlayer(){
  const braceChanged=Number(old.braceAngle)!==Number(a.braceAngle)||old.braceDate!==a.braceDate;
  const issue=a.release&&a.release<a.date?"Дата выписки раньше операции.":a.appointment&&a.appointment<(a.release||a.date)?"Проверьте дату явки.":"";
  if(issue){el("saved").textContent=issue;return false}
- if(!a.date||el("i-graft").value!=="quad"||el("i-men").value!=="prior")a.active=false;
+ if(!a.date||el("i-graft").value!=="quad"||!["none","prior"].includes(el("i-men").value))a.active=false;
  if(old.confirmed!==undefined)a.confirmed=old.confirmed===true&&!braceChanged&&["date","active","loadNote","angleNote","operated","release"].every(k=>a[k]===old[k]);
  if(braceChanged)resetSessionPlan();
  store.set("rehab.player.v4",a);
@@ -3557,6 +3557,43 @@ function initTelegram(){
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname)){
   window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
+async function migrateMeniscus(){
+ const marker="rehab.meniscus.v11";
+ if(store.get(marker,false))return;
+ const profile=localAthlete(),local=PRIVATE_PROFILE.active;
+ const defaults=local?PRIVATE_PROFILE:store.get("rehab.defaults.v9",null);
+ if(!defaults?.date||!defaults.operated||info.date!==defaults.date||profile.date!==defaults.date||profile.operated!==defaults.operated)return;
+ const saved=store.get("rehab.info",null);
+ const implicit=local&&!saved?.meniscus;
+ if(!implicit&&info.meniscus!=="prior")return;
+ // В старой локальной версии план мог существовать до первого сохранения профиля.
+ const previous=implicit?{...info,meniscus:"prior",intraop:saved?.intraop??[dischargeTemplate.intraop,PRIVATE_PROFILE.legacyFinding,PRIVATE_PROFILE.findings].join(" ")}:info;
+ const before=clinicalKey(previous);
+ let intraop=previous.intraop;
+ // В публичную сборку исходная фраза из частного профиля не попадает.
+ for(const phrase of intraop.match(/Состояние после [^.\n]+\./g)||[]){
+   if(local){
+     if(phrase!==PRIVATE_PROFILE.legacyFinding)continue;
+   }else{
+     if(!crypto.subtle)return;
+     const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(phrase));
+     const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+     if(hex!=="6c1d40a4272a829733d2de0b4b00f71afad90723af3fa5d63284bccfbb823e9b")continue;
+   }
+   intraop=intraop.replace(intraop.includes(phrase+" ")?phrase+" ":phrase,"");
+   break;
+ }
+ const next={...info,meniscus:"none",intraop};
+ const after=clinicalKey(next);
+ const keys=["rehab.plan","rehab.active",...PHASES.map(p=>"rehab.draft."+p.id)];
+ const related=keys.map(k=>[k,store.get(k,null)]).filter(([,record])=>record?.info===before);
+ if(implicit&&!related.length)return;
+ if(JSON.stringify(saved)!==JSON.stringify(store.get("rehab.info",null)))return;
+ for(const [k,record] of related)store.set(k,{...record,info:after});
+ if(!implicit)store.set("rehab.info",{...saved,meniscus:"none",intraop});
+ info=next;
+ store.set(marker,true);
+}
 async function openDailyProgram(){
  const prefix="#profile-";
  if(location.hash.startsWith(prefix)){
@@ -3582,7 +3619,7 @@ async function openDailyProgram(){
        const merged={...initial,...filled(player)};
        if(!player.loadNote||!player.angleNote||!player.active)merged.confirmed=false;
        if(player.angleNote&&!player.braceDate){merged.braceDate="";merged.braceAngle=""}
-       if(info.graft!=="quad"||info.meniscus!=="prior")merged.active=false;
+       if(info.graft!=="quad"||!["none","prior"].includes(info.meniscus))merged.active=false;
        store.set("rehab.info",info);
        store.set("rehab.player.v4",merged);
        store.set("rehab.defaults.v9",{date,operated,angleNote});
@@ -3593,6 +3630,11 @@ async function openDailyProgram(){
      message.textContent=err.message==="date"?"На устройстве сохранена другая дата операции. Открыт прежний профиль.":"Не удалось загрузить профиль по коду. Проверьте ссылку и доступ к хранилищу.";
      document.getElementById("view").before(message);
    }
+ }
+ try{await migrateMeniscus()}catch{
+   const notice=document.createElement("p");
+   notice.className="alert";notice.textContent="Не удалось обновить профиль на этом устройстве. Проверьте раздел «Об операции».";
+   document.getElementById("view").before(notice);
  }
  render();
 }
